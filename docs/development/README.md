@@ -40,6 +40,7 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.57.0` | 2026-11-30 | Minor |
 | `v53.56.0` | 2026-11-30 | Minor |
 | `v53.55.0` | 2026-11-28 | Minor |
 | `v53.54.0` | 2026-11-27 | Minor |
@@ -124,6 +125,13 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.57.0 (2026-11-30)
+
+- Add the shared `commerce_enums.PricePolicy` leaf enum (`keep`, `override`) for package option switching. When staff move recorded stock, an order line, a refund line or a package price entry to a different package option, each owner records whether the recorded price was kept or replaced by an amount staff typed; the typed amount stays on the owning record in minor units. Supply sends it to Orders on the package re-pin, and Orders, Payments and Pricing record it on their own lines and entries. The contract stays model-only: the Supply `POST /v1/stock/package-switches` and `GET /v1/stock/package-switches/preview` routes, the Supply `PATCH /v1/damage-reports/:id` edit, the Orders internal `POST /v1/internal/orders/:order_number/items/:item_id/package-repin` route and `package_replacements` amendment input, the Payments refund line fields and the Pricing `POST /v1/package-price-entries/move-package` route, with their request and response DTOs, validation and service scopes, stay with the owning services. Package options keep using `packaging.PackageOptionRef`.
+- Add the optional `warehouse.DamageReport.revision` (`int64`, omitted when zero). Supply increments it on every staff edit of a damage report and appends the edit, with its reason, to the existing `history`; reports saved before edits existed read `0`. The edit request and its `expected_revision` check stay with Supply.
+
+The change is additive: one new enum type and one optional field, no existing type, field, JSON name or event version changes, and no data migration is needed. Supply, Orders, Payments and Pricing take this release to share the enum; Identity stays on `/v47` and is unaffected. Every other service may bump without code changes.
 
 ## v53.56.0 (2026-11-30)
 

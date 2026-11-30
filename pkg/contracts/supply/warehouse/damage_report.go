@@ -26,4 +26,7 @@ type DamageReport struct {
 	ReportedBy          string                               `json:"reported_by"`
 	ReportedAt          time.Time                            `json:"reported_at"`
 	History             []security.HistoryEntry              `json:"history,omitempty"`
+	// Revision increments on every staff edit of the report. Supply uses it
+	// for optimistic concurrency; reports saved before edits existed read 0.
+	Revision int64 `json:"revision,omitempty"`
 }
