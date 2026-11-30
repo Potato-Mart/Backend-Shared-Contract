@@ -40,6 +40,7 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.56.0` | 2026-11-30 | Minor |
 | `v53.55.0` | 2026-11-28 | Minor |
 | `v53.54.0` | 2026-11-27 | Minor |
 | `v53.53.0` | 2026-11-26 | Minor |
@@ -123,6 +124,12 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.56.0 (2026-11-30)
+
+- Add `order.PlacedByStaff` (`user_id`, optional `email`) and the optional `Order.placed_by_staff`. Orders sets it at checkout when a staff member placed the order on the buyer's behalf through a delegated wholesale session, and leaves it absent for an order the buyer placed. It is staff evidence: staff and internal order reads carry the record, while customer read models reduce it to a boolean (`placed_by_staff: true`) and never expose who the staff member was. The contract stays model-only, so the delegated session, its token and the decision to stamp an order stay with Identity and Orders.
+
+The change is additive: the field is optional and omitted when empty, no existing type, field, JSON name or event version changes, and no data migration is needed. Orders must take this release to produce the field, and Notification must take it to read the field when it adds the staff-placed sentence to the wholesale order confirmation. Identity stays on `/v47` and is unaffected. Every other service may bump without code changes.
 
 ## v53.55.0 (2026-11-28)
 
