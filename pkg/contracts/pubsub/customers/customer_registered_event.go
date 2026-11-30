@@ -28,4 +28,7 @@ type CustomerRegisteredEvent struct {
 	MarketCode  string                `json:"market_code,omitempty"`
 	CountryCode geography.CountryCode `json:"country_code,omitempty"`
 	Revision    int64                 `json:"revision,omitempty"`
+	// BirthMonth is the customer's birth month (1-12), never the full date
+	// of birth; zero means unknown.
+	BirthMonth int `json:"birth_month,omitempty"`
 }

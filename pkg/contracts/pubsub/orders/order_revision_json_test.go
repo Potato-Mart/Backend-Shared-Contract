@@ -64,6 +64,30 @@ func TestOrderEventsCarryOptionalRevisionAndCampaign(t *testing.T) {
 	}
 }
 
+func TestOrderCreatedEventAndFactCarryOptionalSubdivisionCode(t *testing.T) {
+	at := time.Date(2026, 11, 30, 1, 2, 3, 0, time.UTC)
+	total := money.Money{AmountMinor: 1_000, Currency: "AUD"}
+
+	var decodedCreated event.OrderCreatedEvent
+	if keys := v5358OrderJSONRoundTrip(t, event.OrderCreatedEvent{OrderID: "o-1", OrderNumber: "SO-1", Total: total, CreatedAt: at, SubdivisionCode: "VIC"}, &decodedCreated); keys["subdivision_code"] != `"VIC"` || decodedCreated.SubdivisionCode != "VIC" {
+		t.Fatalf("order created subdivision code did not round-trip: %+v", keys)
+	}
+	var decodedFact event.OrderFact
+	if keys := v5358OrderJSONRoundTrip(t, event.OrderFact{FactID: "fact-1", OrderNumber: "SO-1", Status: "paid", Total: total, FactOccurredAt: at, SubdivisionCode: "NSW"}, &decodedFact); keys["subdivision_code"] != `"NSW"` || decodedFact.SubdivisionCode != "NSW" {
+		t.Fatalf("order fact subdivision code did not round-trip: %+v", keys)
+	}
+
+	for _, legacy := range []any{
+		event.OrderCreatedEvent{OrderID: "o-1", OrderNumber: "SO-1", Total: total, CreatedAt: at},
+		event.OrderFact{FactID: "fact-1", OrderNumber: "SO-1", Status: "paid", Total: total, FactOccurredAt: at},
+	} {
+		var target map[string]json.RawMessage
+		if keys := v5358OrderJSONRoundTrip(t, legacy, &target); keys["subdivision_code"] != "" {
+			t.Fatalf("%T emits empty subdivision_code: %+v", legacy, keys)
+		}
+	}
+}
+
 // v5358OrderJSONRoundTrip marshals value, decodes it into target and returns
 // the raw wire value of each key.
 func v5358OrderJSONRoundTrip(t *testing.T, value, target any) map[string]string {

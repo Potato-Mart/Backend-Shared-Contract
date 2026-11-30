@@ -15,7 +15,7 @@ import (
 //
 // Consumers apply the event only when Revision is newer than the customer
 // revision they hold, so a redelivered or out-of-order message cannot restore
-// a stale status. It carries no PII.
+// a stale status. It carries no contact details and no full date of birth.
 type CustomerStatusChangedEvent struct {
 	CustomerNumber string                `json:"customer_number"`
 	PreviousStatus string                `json:"previous_status,omitempty"`
@@ -26,4 +26,7 @@ type CustomerStatusChangedEvent struct {
 	ChangedAt      time.Time             `json:"changed_at"`
 	ChangedBy      string                `json:"changed_by,omitempty"`
 	RequestID      string                `json:"request_id,omitempty"`
+	// BirthMonth is the customer's birth month (1-12), never the full date
+	// of birth; zero means unknown.
+	BirthMonth int `json:"birth_month,omitempty"`
 }
