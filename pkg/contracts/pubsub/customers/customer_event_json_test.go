@@ -85,6 +85,24 @@ func TestCustomerEventsCarryOptionalStatusMarketAndRevision(t *testing.T) {
 	}, "customer_number", "updated_at")
 }
 
+func TestCustomerEventsCarryOptionalBirthMonth(t *testing.T) {
+	at := time.Date(2026, 11, 30, 1, 2, 3, 0, time.UTC)
+	assertV5358RoundTrip(t, event.CustomerRegisteredEvent{
+		CustomerID: "c-1", CustomerNumber: "RC-1", RegisteredAt: at, BirthMonth: 7,
+	}, "customer_id", "customer_number", "registered_at", "birth_month")
+	assertV5358RoundTrip(t, event.CustomerProfileUpdatedEvent{
+		CustomerNumber: "RC-1", UpdatedAt: at, BirthMonth: 12,
+	}, "customer_number", "updated_at", "birth_month")
+	assertV5358RoundTrip(t, event.CustomerStatusChangedEvent{
+		CustomerNumber: "RC-1", Status: "ACTIVE", Revision: 2, ChangedAt: at, BirthMonth: 1,
+	}, "customer_number", "status", "revision", "changed_at", "birth_month")
+
+	// An unknown birth month (zero) is omitted, never sent as 0.
+	assertV5358RoundTrip(t, event.CustomerStatusChangedEvent{
+		CustomerNumber: "RC-1", Status: "ACTIVE", Revision: 2, ChangedAt: at,
+	}, "customer_number", "status", "revision", "changed_at")
+}
+
 // assertV5358RoundTrip marshals value, requires exactly wantKeys on the wire
 // and requires the payload to decode back to an equal value.
 func assertV5358RoundTrip[T any](t *testing.T, value T, wantKeys ...string) {

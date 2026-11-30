@@ -392,6 +392,9 @@ var modelPackageManifest map[string]string
 // existing order, customer, catalogue, payment and refund payloads and
 // NotificationPreferences only gain optional fields, the event type enum only
 // gains values and the topic enum only gains search-events.
+// V53.59 adds no exported type; OrderCreatedEvent and OrderFact only gain the
+// optional subdivision_code, and the customer registered, profile-updated and
+// status-changed payloads only gain the optional birth_month.
 const exportedTypeManifestDigest = "69824c435b1a1736282a85fd12af79f1f37690e42d92072b827cf3903119d1d2"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {

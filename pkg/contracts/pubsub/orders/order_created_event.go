@@ -35,4 +35,7 @@ type OrderCreatedEvent struct {
 	// CampaignID is the marketing campaign the order is attributed to, when
 	// Orders attributed one at checkout.
 	CampaignID string `json:"campaign_id,omitempty"`
+	// SubdivisionCode is the delivery address state or territory code (for
+	// example VIC), empty for pickup or when no delivery address is known.
+	SubdivisionCode string `json:"subdivision_code,omitempty"`
 }

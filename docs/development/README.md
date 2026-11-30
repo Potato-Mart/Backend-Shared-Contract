@@ -48,6 +48,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.59.0` | 2026-11-30 | Minor |
 | `v53.58.0` | 2026-11-30 | Minor |
 | `v53.57.0` | 2026-11-30 | Minor |
 | `v53.56.0` | 2026-11-30 | Minor |
@@ -134,6 +135,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.59.0 (2026-11-30)
+
+- Add the optional `subdivision_code` (`string`) to `OrderCreatedEvent` and `OrderFact`: the delivery address state or territory code, for example `VIC`. It is empty for pickup orders or when no delivery address is known. Insights uses it to break sales down by state.
+- Add the optional `birth_month` (`int`, `1`–`12`) to `CustomerRegisteredEvent`, `CustomerProfileUpdatedEvent` and `CustomerStatusChangedEvent`. It is the customer's birth month only; the full date of birth never leaves Customers, and zero (omitted) means unknown.
+
+The change is additive: every new field is optional and omitted when empty, no existing type, field, JSON name or event version changes, and no data migration is needed. Orders and Customers take this release to publish the fields and Insights to read them; Identity stays on `/v47` and is unaffected. Every other service may bump without code changes.
 
 ## v53.58.0 (2026-11-30)
 
