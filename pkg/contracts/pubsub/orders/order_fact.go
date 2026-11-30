@@ -27,4 +27,9 @@ type OrderFact struct {
 	CountryCode    geography.CountryCode `json:"country_code,omitempty"`
 	DepotCode      string                `json:"depot_code,omitempty"`
 	FactOccurredAt time.Time             `json:"fact_occurred_at"`
+	// Revision is the order revision the fact was projected from, so a
+	// consumer can reject a fact older than the one it holds.
+	Revision int64 `json:"revision,omitempty"`
+	// CampaignID is the marketing campaign the order is attributed to.
+	CampaignID string `json:"campaign_id,omitempty"`
 }

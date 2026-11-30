@@ -62,6 +62,18 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 				event_enums.EventTypeAnalyticsRefundFact,
 				event_enums.EventTypeAnalyticsPackingFact,
 				event_enums.EventTypeAnalyticsPickingFact,
+				event_enums.EventTypeCustomerStatusChanged,
+				event_enums.EventTypeWholesaleApplicationChanged,
+				event_enums.EventTypeWholesaleOrganisationChanged,
+				event_enums.EventTypePersonalisationConsentChanged,
+				event_enums.EventTypeAnalyticsCouponFact,
+				event_enums.EventTypeAnalyticsStripeFeeFact,
+				event_enums.EventTypeAnalyticsRefundRequestFact,
+				event_enums.EventTypeAnalyticsPOSSessionFact,
+				event_enums.EventTypePurchaseOrderChanged,
+				event_enums.EventTypeSupplierChanged,
+				event_enums.EventTypeReplenishmentSettingChanged,
+				event_enums.EventTypeAnalyticsSearchFact,
 			},
 			invalid: event_enums.EventType("__invalid__"),
 		},
@@ -100,5 +112,26 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 	}
 	if got := event_enums.EventTopicCatalogEvents.String(); got != "catalog-events" || !event_enums.EventTopicCatalogEvents.IsValid() {
 		t.Fatalf("catalog topic = %q", got)
+	}
+	for eventType, want := range map[event_enums.EventType]string{
+		event_enums.EventTypeCustomerStatusChanged:         "customer.status_changed",
+		event_enums.EventTypeWholesaleApplicationChanged:   "wholesale.application_changed",
+		event_enums.EventTypeWholesaleOrganisationChanged:  "wholesale.organisation_changed",
+		event_enums.EventTypePersonalisationConsentChanged: "notification.personalisation_consent_changed",
+		event_enums.EventTypeAnalyticsCouponFact:           "analytics.coupon_fact",
+		event_enums.EventTypeAnalyticsStripeFeeFact:        "analytics.stripe_fee_fact",
+		event_enums.EventTypeAnalyticsRefundRequestFact:    "analytics.refund_request_fact",
+		event_enums.EventTypeAnalyticsPOSSessionFact:       "analytics.pos_session_fact",
+		event_enums.EventTypePurchaseOrderChanged:          "procurement.purchase_order_changed",
+		event_enums.EventTypeSupplierChanged:               "procurement.supplier_changed",
+		event_enums.EventTypeReplenishmentSettingChanged:   "procurement.replenishment_setting_changed",
+		event_enums.EventTypeAnalyticsSearchFact:           "analytics.search_fact",
+	} {
+		if got := eventType.String(); got != want || !eventType.IsValid() {
+			t.Fatalf("event type = %q valid=%v, want %q", got, eventType.IsValid(), want)
+		}
+	}
+	if got := event_enums.EventTopicSearchEvents.String(); got != "search-events" || !event_enums.EventTopicSearchEvents.IsValid() {
+		t.Fatalf("search topic = %q", got)
 	}
 }

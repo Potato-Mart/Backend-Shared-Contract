@@ -381,7 +381,18 @@ var modelPackageManifest map[string]string
 // optional field.
 // V53.57 adds the shared PricePolicy leaf enum (keep, override) to
 // commerce_enums for package option switching.
-const exportedTypeManifestDigest = "ff0be6bc2f48cfd0f943c0ac2522fead21af90f3f03d5bc9b9e69297d65c2788"
+// V53.58 adds the analytics and personalisation event surface: the
+// Customers-owned CustomerStatusChangedEvent, WholesaleApplicationChangedEvent
+// and WholesaleOrganisationChangedEvent payloads, the Notification-owned
+// PersonalisationConsentChangedEvent payload and PersonalisationConsent
+// record, the Pricing-owned CouponFact, the Payments-owned StripeFeeFact,
+// RefundRequestFact and POSSessionFact with its POSMethodTotal record, and the
+// Supply-owned PurchaseOrderChangedEvent with its PurchaseOrderLine record,
+// SupplierChangedEvent, ReplenishmentSettingChangedEvent and SearchFact;
+// existing order, customer, catalogue, payment and refund payloads and
+// NotificationPreferences only gain optional fields, the event type enum only
+// gains values and the topic enum only gains search-events.
+const exportedTypeManifestDigest = "69824c435b1a1736282a85fd12af79f1f37690e42d92072b827cf3903119d1d2"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

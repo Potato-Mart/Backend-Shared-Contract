@@ -8,7 +8,7 @@ Run `./scripts/powershell/Test-ReleaseAlignment.ps1` and `./scripts/powershell/T
 
 ## Event payload reference
 
-This reference covers the catalogue, inventory, order and analytics payload set checked by the repository. Other payloads are defined alongside these under `pkg/contracts/pubsub`.
+This reference covers the catalogue, inventory, procurement, order and analytics payload set checked by the repository. Other payloads are defined alongside these under `pkg/contracts/pubsub`.
 
 | # | Payload | Event type | Topic |
 | --- | --- | --- | --- |
@@ -35,11 +35,20 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 | 21 | `PackingFact` | `analytics.packing_fact` | `fulfilment-events` |
 | 22 | `PickingFact` | `analytics.picking_fact` | `order-events` |
 | 23 | `MembershipTierChangedEvent` | `membership.tier_changed` | `storefront-events` |
+| 24 | `CouponFact` | `analytics.coupon_fact` | `storefront-events` |
+| 25 | `StripeFeeFact` | `analytics.stripe_fee_fact` | `payment-events` |
+| 26 | `RefundRequestFact` | `analytics.refund_request_fact` | `refund-events` |
+| 27 | `POSSessionFact` | `analytics.pos_session_fact` | `payment-events` |
+| 28 | `SearchFact` | `analytics.search_fact` | `search-events` |
+| 29 | `PurchaseOrderChangedEvent` | `procurement.purchase_order_changed` | `stock-events` |
+| 30 | `SupplierChangedEvent` | `procurement.supplier_changed` | `stock-events` |
+| 31 | `ReplenishmentSettingChangedEvent` | `procurement.replenishment_setting_changed` | `stock-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.58.0` | 2026-11-30 | Minor |
 | `v53.57.0` | 2026-11-30 | Minor |
 | `v53.56.0` | 2026-11-30 | Minor |
 | `v53.55.0` | 2026-11-28 | Minor |
@@ -125,6 +134,22 @@ This reference covers the catalogue, inventory, order and analytics payload set 
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.58.0 (2026-11-30)
+
+Insights analytics and personalisation. Insights becomes the single source of admin analytics and the engine for "also bought", trending, "you might love" and search terms. This release carries only the shared event vocabulary those projections are built from; routes, request and response DTOs, validation, consent enforcement and the projection workflows stay with the owning services.
+
+- **New topic.** `routing.EventTopicSearchEvents` (`search-events`): Supply publishes first-party storefront search facts; Insights consumes them.
+- **Order revision and campaign (Orders).** `OrderCreatedEvent`, `OrderStatusChangedEvent` and `OrderCancelledEvent` gain optional `revision` (`int64`), and `OrderCreatedEvent` and `OrderFact` gain optional `campaign_id`; `OrderFact` also gains optional `revision`. A consumer applies an order event or fact only when its revision is newer than the one it holds; zero means the publisher predates revisions.
+- **Product status enrichment (Supply).** `CatalogProductStatusChangedEvent` gains optional `storage_type` and `market_code`.
+- **Customer status and market (Customers).** `CustomerRegisteredEvent` and `CustomerProfileUpdatedEvent` gain optional `status` (`ACTIVE`, `INACTIVE`, `BLOCKED`, `CLOSED`), `market_code` and `country_code` (from the default shipping address) and `revision`. New `customer.status_changed` v1 (`CustomerStatusChangedEvent`: `customer_number`, `previous_status`, `status`, `market_code`, `country_code`, `revision`, `changed_at`, `changed_by`, `request_id`), `wholesale.application_changed` v1 (`WholesaleApplicationChangedEvent`: `application_id`, `organisation_code`, `previous_status`, `status` of `SUBMITTED`, `APPROVED` or `REJECTED`, `market_code`, `country_code`, `revision`, `changed_at`, `changed_by`) and `wholesale.organisation_changed` v1 (`WholesaleOrganisationChangedEvent`: `organisation_code`, `previous_status`, `status`, `category`, `tax_registered`, `market_code`, `country_code`, `revision`, `created_at`, `approved_at`, `changed_at`), all on `customer-events` and carrying no contact details.
+- **Personalisation consent (Notification).** New `preference.PersonalisationConsent` (`granted`, `policy_version`, `source`, `changed_at`) and the optional `NotificationPreferences.personalisation`; absent means no answer was recorded, which services treat as not granted. New `notification.personalisation_consent_changed` v1 on `customer-events` (`PersonalisationConsentChangedEvent`: `customer_number`, `granted`, `policy_version`, `source`, `revision`, `changed_at`); `granted: false` is a withdrawal.
+- **Coupon facts (Pricing).** New `analytics.coupon_fact` v1 on `storefront-events` (`CouponFact`: `fact_id`, `coupon_id`, `coupon_code`, `assignment_id`, `action` of `ISSUED`, `ASSIGNED`, `REDEEMED` or `VOIDED`, `retail_customer_number`, `order_number`, `market_code`, `country_code`, `acquisition_source`, `fact_occurred_at`).
+- **Payment facts (Payments).** `PaymentFact` gains optional `depot_code`, `retail_customer_number`, `pos_session_id` and `register_code`; `RefundFact` gains optional `request_id` and `method`. New `analytics.stripe_fee_fact` v1 on `payment-events` (`StripeFeeFact`: `fact_id`, `payment_id`, `order_number`, `gross`, `fee`, `net`, `market_code`, `country_code`, `settled_at`, `fact_occurred_at`; `net` is `gross` less `fee`), `analytics.refund_request_fact` v1 on `refund-events` (`RefundRequestFact`: `fact_id`, `request_id`, `order_number`, `outcome` of `REQUESTED`, `APPROVED`, `REJECTED` or `CANCELLED`, `amount`, `source`, `market_code`, `country_code`, `fact_occurred_at`) and `analytics.pos_session_fact` v1 on `payment-events` (`POSSessionFact`: `fact_id`, `session_id`, `register_code`, `depot_code`, `action` of `OPENED` or `CLOSED`, `opening_float`, `totals_by_method` as `POSMethodTotal` (`method`, `sales`, `refunds`, `count`), `cash_movements`, `market_code`, `country_code`, `fact_occurred_at`). Money stays integer minor units.
+- **Procurement events (Supply).** New on `stock-events`: `procurement.purchase_order_changed` v1 (`PurchaseOrderChangedEvent`: `purchase_order_number`, `supplier_code`, `depot_code`, `status`, `expected_at`, `lines` as `PurchaseOrderLine` (`sku_code`, `ordered_units`, `received_units`, `units_per_carton`), `revision`, `changed_at`), `procurement.supplier_changed` v1 (`SupplierChangedEvent`: `supplier_code`, `name`, `status`, `freight_mode`, `lead_time_days`, `revision`, `changed_at`) and `procurement.replenishment_setting_changed` v1 (`ReplenishmentSettingChangedEvent`: `sku_code`, `depot_code`, `units_per_carton`, `minimum_order_quantity`, `target_days`, `second_delivery_days`, `revision`, `changed_at`). The carton size travels as `units_per_carton` (Go field `CartonSize`) because `carton_size` is a retired JSON key.
+- **Search facts (Supply).** New `analytics.search_fact` v1 on `search-events` (`SearchFact`: `fact_id`, `query` of at most 64 characters, `normalised_query`, `result_count`, `clicked_sku_code`, `position`, `locale`, `market_code`, `channel` of `web`, `ios` or `android`, `anonymous_id_hash`, `retail_customer_number`, `fact_occurred_at`). The anonymous id is only ever sent hashed, and a consumer uses `retail_customer_number` for personalisation only while the customer's personalisation consent is granted.
+
+The change is additive: every field added to an existing type is optional and omitted when empty, no existing type, field, JSON name or event version changes, and no data migration is needed. Services that validate with `IsValid` reject the new event types and `search-events` until they take this version, so Insights must take it before Orders, Customers, Notification, Pricing, Payments and Supply publish the new events or fields. Identity stays on `/v47` and is unaffected. Every other service may bump without code changes.
 
 ## v53.57.0 (2026-11-30)
 

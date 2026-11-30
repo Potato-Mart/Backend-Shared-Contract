@@ -17,6 +17,10 @@ type NotificationPreferences struct {
 	Channels       []NotificationChannelPreference `json:"channels,omitempty"`
 	Consents       []NotificationChannelConsent    `json:"consents,omitempty"`
 	Revision       int64                           `json:"revision"`
+	// Personalisation is the customer's consent to personalised
+	// recommendations. Absent means no answer was recorded, which services
+	// treat as not granted.
+	Personalisation *PersonalisationConsent `json:"personalisation,omitempty"`
 
 	audit.AuditFields
 	security.DataProtectionFields

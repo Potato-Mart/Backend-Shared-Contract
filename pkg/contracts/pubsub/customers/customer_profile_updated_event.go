@@ -2,6 +2,8 @@ package customers
 
 import (
 	"time"
+
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/geography"
 )
 
 // CustomerProfileUpdatedEvent is emitted on the customer-events topic when a
@@ -14,4 +16,13 @@ type CustomerProfileUpdatedEvent struct {
 	UpdatedBy      string    `json:"updated_by,omitempty"`
 	UpdatedAt      time.Time `json:"updated_at"`
 	RequestID      string    `json:"request_id,omitempty"`
+	// Status is the customer's account status (ACTIVE, INACTIVE, BLOCKED or
+	// CLOSED). MarketCode and CountryCode come from the default shipping
+	// address and are empty when the customer has none. Revision is the
+	// customer revision this event announces; consumers apply it only when it
+	// is newer than the revision they hold.
+	Status      string                `json:"status,omitempty"`
+	MarketCode  string                `json:"market_code,omitempty"`
+	CountryCode geography.CountryCode `json:"country_code,omitempty"`
+	Revision    int64                 `json:"revision,omitempty"`
 }

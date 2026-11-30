@@ -27,4 +27,11 @@ type CatalogProductStatusChangedEvent struct {
 
 	ChangedAt time.Time `json:"changed_at"`
 	ChangedBy string    `json:"changed_by,omitempty"`
+
+	// StorageType is the product's storage type code (for example AMBIENT,
+	// CHILLED or FROZEN) at the time of the change, and MarketCode the market
+	// the change applies to when it is market-scoped. Both are optional
+	// enrichment so a consumer needs no read-back.
+	StorageType string `json:"storage_type,omitempty"`
+	MarketCode  string `json:"market_code,omitempty"`
 }

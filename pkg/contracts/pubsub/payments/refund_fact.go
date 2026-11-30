@@ -23,4 +23,8 @@ type RefundFact struct {
 	MarketCode     string                `json:"market_code,omitempty"`
 	CountryCode    geography.CountryCode `json:"country_code,omitempty"`
 	FactOccurredAt time.Time             `json:"fact_occurred_at"`
+	// RequestID is the refund request the refund executed, when it came from
+	// one, and Method the refund method.
+	RequestID string `json:"request_id,omitempty"`
+	Method    string `json:"method,omitempty"`
 }

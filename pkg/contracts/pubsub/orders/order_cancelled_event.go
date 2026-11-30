@@ -30,4 +30,8 @@ type OrderCancelledEvent struct {
 	// attributed to an ad or was never paid, so there is no conversion to
 	// withdraw; absence is never a zero amount.
 	AdConversionWithdrawal *ads.AdConversionWithdrawal `json:"ad_conversion_withdrawal,omitempty"`
+	// Revision is the order revision the cancellation produced. Consumers
+	// apply it only when it is newer than the revision they hold; zero means
+	// the publisher predates revisions.
+	Revision int64 `json:"revision,omitempty"`
 }

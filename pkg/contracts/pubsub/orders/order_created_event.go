@@ -28,4 +28,11 @@ type OrderCreatedEvent struct {
 	Total       money.Money           `json:"total"`
 	CreatedAt   time.Time             `json:"created_at"`
 	RequestID   string                `json:"request_id,omitempty"`
+	// Revision is the order revision this event announces. Consumers apply
+	// an order event only when Revision is newer than the revision they hold;
+	// zero means the publisher predates revisions.
+	Revision int64 `json:"revision,omitempty"`
+	// CampaignID is the marketing campaign the order is attributed to, when
+	// Orders attributed one at checkout.
+	CampaignID string `json:"campaign_id,omitempty"`
 }

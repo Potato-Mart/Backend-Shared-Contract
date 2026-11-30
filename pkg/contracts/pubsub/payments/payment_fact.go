@@ -22,4 +22,11 @@ type PaymentFact struct {
 	MarketCode     string                `json:"market_code,omitempty"`
 	CountryCode    geography.CountryCode `json:"country_code,omitempty"`
 	FactOccurredAt time.Time             `json:"fact_occurred_at"`
+	// DepotCode is the depot that took the payment, RetailCustomerNumber the
+	// paying retail customer, and POSSessionID and RegisterCode the register
+	// session for an in-store payment. All are empty when not applicable.
+	DepotCode            string `json:"depot_code,omitempty"`
+	RetailCustomerNumber string `json:"retail_customer_number,omitempty"`
+	POSSessionID         string `json:"pos_session_id,omitempty"`
+	RegisterCode         string `json:"register_code,omitempty"`
 }
