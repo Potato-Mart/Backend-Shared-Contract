@@ -41,6 +41,14 @@ var documentedEventPayloads = []string{
 	"StockLocationAvailabilityChangedEvent",
 	"StockRestockAlertTriggeredEvent",
 	"StockStagingChangedEvent",
+	"CouponFact",
+	"StripeFeeFact",
+	"RefundRequestFact",
+	"POSSessionFact",
+	"SearchFact",
+	"PurchaseOrderChangedEvent",
+	"SupplierChangedEvent",
+	"ReplenishmentSettingChangedEvent",
 }
 
 var eventModelRow = regexp.MustCompile(

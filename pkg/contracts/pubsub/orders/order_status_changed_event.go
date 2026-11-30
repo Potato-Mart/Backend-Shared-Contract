@@ -29,4 +29,8 @@ type OrderStatusChangedEvent struct {
 	ChangedAt   time.Time             `json:"changed_at"`
 	Reason      string                `json:"reason,omitempty"`
 	RequestID   string                `json:"request_id,omitempty"`
+	// Revision is the order revision this transition produced. Consumers
+	// apply it only when it is newer than the revision they hold; zero means
+	// the publisher predates revisions.
+	Revision int64 `json:"revision,omitempty"`
 }

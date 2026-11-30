@@ -81,6 +81,38 @@ const (
 	// immutable per-generation picking fact on order-events.
 	EventTypeAnalyticsPackingFact EventType = "analytics.packing_fact"
 	EventTypeAnalyticsPickingFact EventType = "analytics.picking_fact"
+
+	// EventTypeCustomerStatusChanged is Customers' retail customer status
+	// change on customer-events; EventTypeWholesaleApplicationChanged and
+	// EventTypeWholesaleOrganisationChanged are its wholesale lifecycle
+	// changes on the same topic.
+	EventTypeCustomerStatusChanged        EventType = "customer.status_changed"
+	EventTypeWholesaleApplicationChanged  EventType = "wholesale.application_changed"
+	EventTypeWholesaleOrganisationChanged EventType = "wholesale.organisation_changed"
+	// EventTypePersonalisationConsentChanged is Notification's personalisation
+	// consent change on customer-events.
+	EventTypePersonalisationConsentChanged EventType = "notification.personalisation_consent_changed"
+
+	// EventTypeAnalyticsCouponFact is Pricing's immutable coupon lifecycle
+	// fact on storefront-events.
+	EventTypeAnalyticsCouponFact EventType = "analytics.coupon_fact"
+	// EventTypeAnalyticsStripeFeeFact and EventTypeAnalyticsPOSSessionFact are
+	// Payments' immutable facts on payment-events;
+	// EventTypeAnalyticsRefundRequestFact is its refund request outcome fact
+	// on refund-events.
+	EventTypeAnalyticsStripeFeeFact     EventType = "analytics.stripe_fee_fact"
+	EventTypeAnalyticsRefundRequestFact EventType = "analytics.refund_request_fact"
+	EventTypeAnalyticsPOSSessionFact    EventType = "analytics.pos_session_fact"
+
+	// EventTypePurchaseOrderChanged, EventTypeSupplierChanged and
+	// EventTypeReplenishmentSettingChanged are Supply's procurement changes on
+	// stock-events.
+	EventTypePurchaseOrderChanged        EventType = "procurement.purchase_order_changed"
+	EventTypeSupplierChanged             EventType = "procurement.supplier_changed"
+	EventTypeReplenishmentSettingChanged EventType = "procurement.replenishment_setting_changed"
+	// EventTypeAnalyticsSearchFact is Supply's immutable storefront search
+	// fact on search-events.
+	EventTypeAnalyticsSearchFact EventType = "analytics.search_fact"
 )
 
 func (t EventType) IsValid() bool {
@@ -109,7 +141,13 @@ func (t EventType) IsValid() bool {
 		EventTypeMembershipTierChanged,
 		EventTypeAnalyticsOrderFact, EventTypeAnalyticsPaymentFact,
 		EventTypeAnalyticsRefundFact, EventTypeAnalyticsPackingFact,
-		EventTypeAnalyticsPickingFact:
+		EventTypeAnalyticsPickingFact,
+		EventTypeCustomerStatusChanged, EventTypeWholesaleApplicationChanged,
+		EventTypeWholesaleOrganisationChanged, EventTypePersonalisationConsentChanged,
+		EventTypeAnalyticsCouponFact, EventTypeAnalyticsStripeFeeFact,
+		EventTypeAnalyticsRefundRequestFact, EventTypeAnalyticsPOSSessionFact,
+		EventTypePurchaseOrderChanged, EventTypeSupplierChanged,
+		EventTypeReplenishmentSettingChanged, EventTypeAnalyticsSearchFact:
 		return true
 	default:
 		return false
