@@ -379,7 +379,9 @@ var modelPackageManifest map[string]string
 // refund.alternative_answered.
 // V53.56 adds the Orders-owned PlacedByStaff record; Order only gains an
 // optional field.
-const exportedTypeManifestDigest = "a4b5bff04413efe4fd46718bf33e6f40c07f8c3490b67fcdc04e7fe6eafc8fb3"
+// V53.57 adds the shared PricePolicy leaf enum (keep, override) to
+// commerce_enums for package option switching.
+const exportedTypeManifestDigest = "ff0be6bc2f48cfd0f943c0ac2522fead21af90f3f03d5bc9b9e69297d65c2788"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
