@@ -144,6 +144,12 @@ type Order struct {
 	// personal data.
 	AdAttribution *AdAttribution `json:"ad_attribution,omitempty"`
 
+	// PlacedByStaff is set by Orders when a staff member placed the order on
+	// the buyer's behalf through a delegated wholesale session, and is absent
+	// for an order the buyer placed. It is staff evidence: customer read
+	// models reduce it to a boolean.
+	PlacedByStaff *PlacedByStaff `json:"placed_by_staff,omitempty"`
+
 	// ── Lifecycle timestamps ──────────────────────────────────────────
 	ConfirmedAt      *time.Time `json:"confirmed_at,omitempty"`
 	PaidAt           *time.Time `json:"paid_at,omitempty"`

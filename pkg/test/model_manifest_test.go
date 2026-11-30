@@ -377,7 +377,9 @@ var modelPackageManifest map[string]string
 // leaf enum; Order, the order.paid, order.cancelled and refund.completed
 // payloads only gain optional fields, and the event type enum only gains
 // refund.alternative_answered.
-const exportedTypeManifestDigest = "5801148155517d3f6be87da21a2fa345af52ac2898623baac99edd7a4c9d6850"
+// V53.56 adds the Orders-owned PlacedByStaff record; Order only gains an
+// optional field.
+const exportedTypeManifestDigest = "a4b5bff04413efe4fd46718bf33e6f40c07f8c3490b67fcdc04e7fe6eafc8fb3"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

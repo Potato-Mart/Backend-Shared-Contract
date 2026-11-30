@@ -464,3 +464,34 @@ func TestOrderJSONKeepsProductionDateOptional(t *testing.T) {
 		t.Fatalf("production date did not round-trip: %+v", decoded.ProductionDate)
 	}
 }
+
+func TestOrderJSONKeepsPlacedByStaffOptional(t *testing.T) {
+	raw, err := json.Marshal(sales.Order{OrderNumber: "ORDER-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"placed_by_staff"`) {
+		t.Fatalf("absent staff placement must be omitted: %s", raw)
+	}
+	raw, err = json.Marshal(sales.Order{OrderNumber: "ORDER-2", PlacedByStaff: &sales.PlacedByStaff{UserID: "staff-1"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"placed_by_staff":{"user_id":"staff-1"}`) {
+		t.Fatalf("staff placement must omit an empty email: %s", raw)
+	}
+	raw, err = json.Marshal(sales.Order{OrderNumber: "ORDER-3", PlacedByStaff: &sales.PlacedByStaff{UserID: "staff-1", Email: "staff@example.com"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"placed_by_staff":{"user_id":"staff-1","email":"staff@example.com"}`) {
+		t.Fatalf("staff placement wire shape changed: %s", raw)
+	}
+	var decoded sales.Order
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.PlacedByStaff == nil || *decoded.PlacedByStaff != (sales.PlacedByStaff{UserID: "staff-1", Email: "staff@example.com"}) {
+		t.Fatalf("staff placement did not round-trip: %+v", decoded.PlacedByStaff)
+	}
+}
