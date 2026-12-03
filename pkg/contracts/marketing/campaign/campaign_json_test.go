@@ -101,3 +101,52 @@ func TestCampaignCardMediaIsCampaignLevelAndOptional(t *testing.T) {
 		t.Fatal("legacy campaign must keep media and leave card_media absent")
 	}
 }
+
+func TestPlacementEnabledIsOptional(t *testing.T) {
+	// Placements written before enabled existed decode with it absent (nil),
+	// which apps read as enabled.
+	var legacy campaign.Placement
+	if err := json.Unmarshal([]byte(`{"position":"home_banner","platforms":["web"],"priority":3}`), &legacy); err != nil {
+		t.Fatal(err)
+	}
+	if legacy.Enabled != nil {
+		t.Fatalf("absent enabled must decode as nil, got %v", *legacy.Enabled)
+	}
+
+	// Nil is omitted on marshal, so the wire shape of existing placements is unchanged.
+	raw, err := json.Marshal(campaign.Placement{Position: ce.CampaignPlacementHomeBanner, Platforms: []ce.CampaignPlatform{ce.CampaignPlatformWeb}, Priority: 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if _, exists := fields["enabled"]; exists {
+		t.Fatalf("nil enabled must be omitted: %s", raw)
+	}
+
+	// Explicit false and true both survive a round trip.
+	for _, want := range []bool{false, true} {
+		value := want
+		p := campaign.Placement{Position: ce.CampaignPlacementHomeBanner, Platforms: []ce.CampaignPlatform{ce.CampaignPlatformMobile}, Priority: 5, Enabled: &value}
+		raw, err := json.Marshal(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fields = nil
+		if err := json.Unmarshal(raw, &fields); err != nil {
+			t.Fatal(err)
+		}
+		if got, wantJSON := string(fields["enabled"]), map[bool]string{false: "false", true: "true"}[want]; got != wantJSON {
+			t.Fatalf("enabled wire value = %q, want %q", got, wantJSON)
+		}
+		var decoded campaign.Placement
+		if err := json.Unmarshal(raw, &decoded); err != nil {
+			t.Fatal(err)
+		}
+		if decoded.Enabled == nil || *decoded.Enabled != want || !reflect.DeepEqual(p, decoded) {
+			t.Fatalf("enabled %v did not round trip: %s", want, raw)
+		}
+	}
+}

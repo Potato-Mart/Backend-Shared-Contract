@@ -48,6 +48,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.60.0` | 2026-12-03 | Minor |
 | `v53.59.0` | 2026-11-30 | Minor |
 | `v53.58.0` | 2026-11-30 | Minor |
 | `v53.57.0` | 2026-11-30 | Minor |
@@ -135,6 +136,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.60.0 (2026-12-03)
+
+- Add the optional `enabled` (`*bool`) to campaign `Placement`. Absent (`nil`) means enabled, so every existing placement stays shown. An explicit `false` keeps the placement's media and priority but hides it from the storefront, letting staff switch one placement off without deleting its artwork. It is a pointer so an absent value never decodes as `false`, and it is omitted on the wire when `nil`.
+
+The change is additive: the new field is optional and omitted when empty, no existing type, field, JSON name or event version changes, and no data migration is needed. `CampaignComparableEvent` carries the same `Placement` record, so forecasting inputs gain the field too. Customers takes this release to store the flag and leave disabled placements out of storefront campaign reads; every other service may bump without code changes.
 
 ## v53.59.0 (2026-11-30)
 

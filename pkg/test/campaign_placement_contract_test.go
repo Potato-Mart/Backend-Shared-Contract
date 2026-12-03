@@ -59,6 +59,11 @@ func TestCampaignPlacementCanonicalRecords(t *testing.T) {
 			if len(platforms) != 1 || !platforms[0].IsValid() || (c.Name == "pos_customer_display") != (platforms[0] == campaign_enums.CampaignPlatformPOS) {
 				t.Fatal("placement platform lost or mismatched")
 			}
+			// enabled is optional: only account_banner authors an explicit false,
+			// every other case leaves it absent (enabled).
+			if enabled := c.Campaign.Placements[0].Enabled; (c.Name == "account_banner") != (enabled != nil) || (enabled != nil && *enabled) {
+				t.Fatal("placement enabled flag lost or invented")
+			}
 			if !reflect.DeepEqual(c.Campaign.Placements, c.Comparable.Placements) || !reflect.DeepEqual(c.Campaign.Audience, c.Comparable.Audience) {
 				t.Fatal("forecast input drifted")
 			}

@@ -395,6 +395,8 @@ var modelPackageManifest map[string]string
 // V53.59 adds no exported type; OrderCreatedEvent and OrderFact only gain the
 // optional subdivision_code, and the customer registered, profile-updated and
 // status-changed payloads only gain the optional birth_month.
+// V53.60 adds no exported type; the campaign Placement only gains the
+// optional enabled flag.
 const exportedTypeManifestDigest = "69824c435b1a1736282a85fd12af79f1f37690e42d92072b827cf3903119d1d2"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
