@@ -316,7 +316,8 @@
             "platforms": [
               "mobile"
             ],
-            "priority": 7
+            "priority": 7,
+            "enabled": false
           }
         ],
         "published": true,
@@ -356,7 +357,8 @@
             "platforms": [
               "mobile"
             ],
-            "priority": 7
+            "priority": 7,
+            "enabled": false
           }
         ]
       }

@@ -11,4 +11,9 @@ type Placement struct {
 	Platforms []campaign_enums.CampaignPlatform `json:"platforms"`
 	Priority  int                               `json:"priority"`
 	Media     *security.ObjectMedia             `json:"media,omitempty"`
+	// Enabled is optional. Nil means enabled, so placements written before
+	// this field existed stay shown. False keeps the placement's media and
+	// priority but hides it from the storefront; it is a pointer so an absent
+	// value never decodes as false.
+	Enabled *bool `json:"enabled,omitempty"`
 }
