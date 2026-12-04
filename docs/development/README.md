@@ -48,6 +48,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.61.0` | 2026-12-04 | Minor |
 | `v53.60.0` | 2026-12-03 | Minor |
 | `v53.59.0` | 2026-11-30 | Minor |
 | `v53.58.0` | 2026-11-30 | Minor |
@@ -136,6 +137,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.61.0 (2026-12-04)
+
+- Added `warehouse_enums.StockLocationReservePriority` (`CASE`, `EACH`, `NO_PRIORITY`) and the optional `StockLocation.reserve_priority`. Supply ranks a depot's locations by it before expiry when it reserves stock: an EACH line takes stock from EACH locations first and a CASE line from CASE locations first. An empty value reads as `NO_PRIORITY`. It does not change `handling_mode`.
+- Added the Supply-owned `warehouse.DepotReserveOrder` record: a shop depot's staff-set order of depots (the shop and its supporting depots) for CASE lines and for EACH lines. Empty lists keep Supply's default order.
+
+Additive: no data migration is required; consumers that ignore the new field and record are unaffected. Backend-Supply must take this release to store and use the new settings.
 
 ## v53.60.0 (2026-12-03)
 

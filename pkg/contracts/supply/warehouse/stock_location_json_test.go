@@ -148,3 +148,42 @@ func TestStockLocationCapacityAndCategoryAreOptional(t *testing.T) {
 		t.Fatalf("capacity or category did not round-trip: %s", raw)
 	}
 }
+
+func TestStockLocationReservePriorityIsOptional(t *testing.T) {
+	bare := marshalStockLocationObject(t, warehouse.StockLocation{ID: "location_1"})
+	if _, ok := bare["reserve_priority"]; ok {
+		t.Fatalf("empty reserve_priority must be omitted: %+v", bare)
+	}
+	set := marshalStockLocationObject(t, warehouse.StockLocation{ID: "location_1", ReservePriority: warehouse_enums.StockLocationReservePriorityCase})
+	if got := set["reserve_priority"]; got != "CASE" {
+		t.Fatalf("reserve_priority JSON = %v, want CASE", got)
+	}
+}
+
+func TestDepotReserveOrderJSONShape(t *testing.T) {
+	raw, err := json.Marshal(warehouse.DepotReserveOrder{ShopDepotCode: "A7", Case: []string{"D3", "A7"}, Each: []string{"A7", "D3"}, Revision: 2})
+	if err != nil {
+		t.Fatalf("marshal reserve order: %v", err)
+	}
+	var object map[string]any
+	if err := json.Unmarshal(raw, &object); err != nil {
+		t.Fatalf("unmarshal object: %v", err)
+	}
+	for _, key := range []string{"shop_depot_code", "case", "each", "revision"} {
+		if _, ok := object[key]; !ok {
+			t.Fatalf("missing %s in %s", key, raw)
+		}
+	}
+	empty, _ := json.Marshal(warehouse.DepotReserveOrder{ShopDepotCode: "A7"})
+	var emptyObject map[string]any
+	_ = json.Unmarshal(empty, &emptyObject)
+	for _, key := range []string{"case", "each"} {
+		if _, ok := emptyObject[key]; ok {
+			t.Fatalf("empty %s must be omitted: %s", key, empty)
+		}
+	}
+	var back warehouse.DepotReserveOrder
+	if err := json.Unmarshal(raw, &back); err != nil || len(back.Case) != 2 || back.Case[0] != "D3" || back.Each[0] != "A7" {
+		t.Fatalf("reserve order did not round-trip: %s (%v)", raw, err)
+	}
+}

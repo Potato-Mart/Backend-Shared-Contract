@@ -36,6 +36,10 @@ type StockLocation struct {
 	// cannot be a product's location assignment or an ESL slot location.
 	// Stock behaviour is unaffected.
 	Role warehouse_enums.StockLocationRole `json:"role,omitempty"`
+	// ReservePriority is the package form reservations take from this
+	// location first (CASE, EACH or NO_PRIORITY). Empty reads as NO_PRIORITY.
+	// It ranks locations for reservations only; HandlingMode is unaffected.
+	ReservePriority warehouse_enums.StockLocationReservePriority `json:"reserve_priority,omitempty"`
 
 	audit.AuditFields
 }
