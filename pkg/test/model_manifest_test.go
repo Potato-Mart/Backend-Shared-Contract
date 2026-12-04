@@ -397,7 +397,10 @@ var modelPackageManifest map[string]string
 // status-changed payloads only gain the optional birth_month.
 // V53.60 adds no exported type; the campaign Placement only gains the
 // optional enabled flag.
-const exportedTypeManifestDigest = "69824c435b1a1736282a85fd12af79f1f37690e42d92072b827cf3903119d1d2"
+// V53.61 adds the Supply-owned DepotReserveOrder record and the
+// StockLocationReservePriority enum; StockLocation only gains the optional
+// reserve_priority.
+const exportedTypeManifestDigest = "70f76140327b5892efb6d5fed3fefb0527d72867cb5a0310ef32fc522bf90054"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
