@@ -400,7 +400,10 @@ var modelPackageManifest map[string]string
 // V53.61 adds the Supply-owned DepotReserveOrder record and the
 // StockLocationReservePriority enum; StockLocation only gains the optional
 // reserve_priority.
-const exportedTypeManifestDigest = "70f76140327b5892efb6d5fed3fefb0527d72867cb5a0310ef32fc522bf90054"
+// V53.62 adds the Payments-owned PaymentCardDetails, PaymentFeeDetail,
+// PaymentRiskAssessment and PaymentCardChecks records; Payment only gains the
+// optional card, fee_details, available_on, risk, checks and receipt_url.
+const exportedTypeManifestDigest = "91ebd0803d8c7b5c3b49d2aa8a7122832795dbf36244ffbc5c8b20158137dbd8"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
