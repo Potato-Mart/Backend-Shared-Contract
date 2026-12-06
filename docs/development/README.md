@@ -48,6 +48,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.62.0` | 2026-12-06 | Minor |
 | `v53.61.0` | 2026-12-04 | Minor |
 | `v53.60.0` | 2026-12-03 | Minor |
 | `v53.59.0` | 2026-11-30 | Minor |
@@ -137,6 +138,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.62.0 (2026-12-06)
+
+- Added optional processor charge facts to `payment.Payment`, all omitted when empty: `card` (`PaymentCardDetails`: `brand`, `last4`, `funding`, `country`, `wallet` = `apple_pay` | `google_pay` | empty), `fee_details` (`[]PaymentFeeDetail`: `type`, `amount` as `money.Money`, `description`), `available_on` (time), `risk` (`PaymentRiskAssessment`: `level`, `score` as `*int`, `seller_message`, `network_status`), `checks` (`PaymentCardChecks`: `cvc_check`, `address_line1_check`, `address_postal_code_check`, `three_d_secure_result`) and `receipt_url`. String values are stored exactly as the processor (Stripe) returns them; they are not enums. `fee_details` is the breakdown behind the existing `processor_fee`. `card` never holds the full card number, expiry or CVC.
+
+Additive: no data migration is required; consumers that ignore the new fields are unaffected. Backend-Payments must take this release to record and return the facts.
 
 ## v53.61.0 (2026-12-04)
 

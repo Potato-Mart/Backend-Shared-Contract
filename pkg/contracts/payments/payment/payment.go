@@ -38,6 +38,20 @@ type Payment struct {
 	ProcessorFee *money.Money `json:"processor_fee,omitempty"`
 	NetAmount    *money.Money `json:"net_amount,omitempty"`
 
+	// Charge facts copied from the processor (e.g. the Stripe charge and its
+	// balance transaction). Every field is optional and present only when the
+	// processor reports it. Card holds the brand, last four digits, funding,
+	// issuing country and wallet; FeeDetails is the fee breakdown behind
+	// ProcessorFee; AvailableOn is when the net amount becomes available for
+	// payout; Risk is the processor's risk outcome; Checks are the card
+	// verification results; ReceiptURL is the processor-hosted receipt.
+	Card        *PaymentCardDetails    `json:"card,omitempty"`
+	FeeDetails  []PaymentFeeDetail     `json:"fee_details,omitempty"`
+	AvailableOn *time.Time             `json:"available_on,omitempty"`
+	Risk        *PaymentRiskAssessment `json:"risk,omitempty"`
+	Checks      *PaymentCardChecks     `json:"checks,omitempty"`
+	ReceiptURL  string                 `json:"receipt_url,omitempty"`
+
 	// Terminal linkage, populated for eftpos / moto / cashout methods.
 	TerminalID            string `json:"terminal_id,omitempty"`
 	TerminalTransactionID string `json:"terminal_transaction_id,omitempty"`
