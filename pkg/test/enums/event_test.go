@@ -16,6 +16,7 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 				event_enums.EventTypeOrderStatusChanged,
 				event_enums.EventTypeOrderCancelled,
 				event_enums.EventTypeOrderEdited,
+				event_enums.EventTypeOrderDeliveryChanged,
 				event_enums.EventTypePaymentCaptured,
 				event_enums.EventTypePaymentFailed,
 				event_enums.EventTypeInvoiceIssued,
@@ -126,6 +127,7 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 		event_enums.EventTypeSupplierChanged:               "procurement.supplier_changed",
 		event_enums.EventTypeReplenishmentSettingChanged:   "procurement.replenishment_setting_changed",
 		event_enums.EventTypeAnalyticsSearchFact:           "analytics.search_fact",
+		event_enums.EventTypeOrderDeliveryChanged:          "order.delivery_changed",
 	} {
 		if got := eventType.String(); got != want || !eventType.IsValid() {
 			t.Fatalf("event type = %q valid=%v, want %q", got, eventType.IsValid(), want)

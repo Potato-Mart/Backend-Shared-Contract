@@ -407,7 +407,10 @@ var modelPackageManifest map[string]string
 // V53.63 adds the Insights-owned contracts/insights/rankings package: the
 // storefront RankingRow and RankingList, the "ranks" projection RanksRow and
 // RanksList, and the per-category CategoryRankEntry and CategoryRankList.
-const exportedTypeManifestDigest = "167bbbbd3df255ffcddea8a8da2b45e90f7abe98296a9c92a8d673941c232ec6"
+// V53.64 adds the Orders-owned OrderDeliveryChangedEvent payload with its
+// OrderDeliveryWindow record; the event type enum only gains
+// order.delivery_changed.
+const exportedTypeManifestDigest = "08e07a939a683aac8659ff51bfbf3cf57cc3d000b9c5b57b3922d3c275f0ee7d"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
