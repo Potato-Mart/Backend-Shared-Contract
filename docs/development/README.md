@@ -48,6 +48,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.63.0` | 2026-12-07 | Minor |
 | `v53.62.0` | 2026-12-06 | Minor |
 | `v53.61.0` | 2026-12-04 | Minor |
 | `v53.60.0` | 2026-12-03 | Minor |
@@ -138,6 +139,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.63.0 (2026-12-07)
+
+- Added the Insights-owned `contracts/insights/rankings` package with the storefront sales ranking shapes Insights serves on its public ranking routes. `RankingList` is one page of top picks or a category's ranking (`generation`, `catalogue_generation`, `pricing_generation`, `ranking_generation`, `as_of`, `stale`, `channel_split_available`, `timezone`, `market_code`, `total`, `page`, `page_size`, `items`); each `RankingRow` carries `sku_code`, `market_code`, the 1-based `rank` and the optional `sales_performance` (the existing `product.SalesPerformanceStats`, so clients read `last_7_days.net_units` from the same shape as product detail). `ranking_generation` names the immutable ordering a client pages through; `total` counts every ranked row.
+- Added the "ranks" projection: `RanksList` (`as_of`, `timezone`, `market_code`, `ranking_generation`, `total`, `page`, `page_size`, `items`) of `RanksRow` (`sku_code` and `category_ranks` as the existing `product.CategorySalesRank`; never null, empty when the product has no rank).
+- Added the per-category rank list: `CategoryRankList` (`market_code`, `as_of`, `generation`, `items`) of `CategoryRankEntry` (`sku_code`, `category_code`, `rank`). A product in several categories has one entry per category.
+
+Additive: no existing type, field, JSON name or event version changes and no data migration is required. Insights takes this release to type its ranking responses; every other service may bump without code changes.
 
 ## v53.62.0 (2026-12-06)
 

@@ -147,6 +147,7 @@ var v33ModelPackageManifest = map[string]string{
 	"contracts/insights/analytics/analytics_enums":                   "enum",
 	"contracts/insights/customer":                                    "record",
 	"contracts/insights/sales":                                       "record",
+	"contracts/insights/rankings":                                    "record",
 	"contracts/insights/ads":                                         "record",
 	"contracts/insights/ads/ads_enums":                               "enum",
 	"contracts/marketing/audience/audience_enums":                    "enum",
@@ -403,7 +404,10 @@ var modelPackageManifest map[string]string
 // V53.62 adds the Payments-owned PaymentCardDetails, PaymentFeeDetail,
 // PaymentRiskAssessment and PaymentCardChecks records; Payment only gains the
 // optional card, fee_details, available_on, risk, checks and receipt_url.
-const exportedTypeManifestDigest = "91ebd0803d8c7b5c3b49d2aa8a7122832795dbf36244ffbc5c8b20158137dbd8"
+// V53.63 adds the Insights-owned contracts/insights/rankings package: the
+// storefront RankingRow and RankingList, the "ranks" projection RanksRow and
+// RanksList, and the per-category CategoryRankEntry and CategoryRankList.
+const exportedTypeManifestDigest = "167bbbbd3df255ffcddea8a8da2b45e90f7abe98296a9c92a8d673941c232ec6"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
