@@ -39,6 +39,7 @@ func TestDomainPackageLayout(t *testing.T) {
 		"contracts/notification/delivery/notification_delivery.go":                "delivery",
 		"contracts/insights/customer/retail_customer_analytics_profile.go":        "customer",
 		"contracts/insights/sales/order_item_fact.go":                             "sales",
+		"contracts/insights/rankings/ranking_list.go":                             "rankings",
 		"contracts/insights/ads/ad_performance_row.go":                            "ads",
 		"contracts/insights/ads/ads_enums/ad_platform.go":                         "ads_enums",
 		"contracts/orders/order/ad_attribution.go":                                "order",
