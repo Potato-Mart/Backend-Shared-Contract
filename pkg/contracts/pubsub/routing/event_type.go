@@ -35,6 +35,10 @@ const (
 	// payments.PaymentPartRecordedEvent. payment.captured still means the
 	// order is fully paid.
 	EventTypePaymentPartRecorded EventType = "payment.part_recorded"
+	// EventTypeOrderDeliveryChanged announces, on order-events, that a staff
+	// delivery override changed an order's delivery date or time window. Its
+	// payload is orders.OrderDeliveryChangedEvent.
+	EventTypeOrderDeliveryChanged EventType = "order.delivery_changed"
 
 	EventTypeInventoryLotReceived              EventType = "inventory.lot_received"
 	EventTypeInventoryStockBucketChanged       EventType = "inventory.stock_bucket_changed"
@@ -118,7 +122,7 @@ const (
 func (t EventType) IsValid() bool {
 	switch t {
 	case EventTypeOrderCreated, EventTypeOrderPaid, EventTypeOrderStatusChanged,
-		EventTypeOrderCancelled, EventTypeOrderEdited,
+		EventTypeOrderCancelled, EventTypeOrderEdited, EventTypeOrderDeliveryChanged,
 		EventTypePaymentCaptured, EventTypePaymentFailed, EventTypeInvoiceIssued,
 		EventTypeReceiptGenerated,
 		EventTypeRefundRequested, EventTypeRefundCompleted, EventTypeRefundFailed, EventTypeRefundAlternativeOffered,

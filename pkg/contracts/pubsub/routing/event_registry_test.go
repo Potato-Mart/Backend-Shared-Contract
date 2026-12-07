@@ -42,6 +42,7 @@ var eventTypeVersionRegistry = map[EventType]string{
 	EventTypeOrderStatusChanged:             "v1",
 	EventTypeOrderCancelled:                 "v1",
 	EventTypeOrderEdited:                    "v2",
+	EventTypeOrderDeliveryChanged:           "v1",
 	EventTypePaymentCaptured:                "v2",
 	EventTypePaymentFailed:                  "v1",
 	EventTypeInvoiceIssued:                  "v1",
@@ -115,6 +116,7 @@ func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T
 		EventTypeOrderStatusChanged:             "v1",
 		EventTypeOrderCancelled:                 "v1",
 		EventTypeOrderEdited:                    "v2",
+		EventTypeOrderDeliveryChanged:           "v1",
 		EventTypePaymentCaptured:                "v2",
 		EventTypePaymentFailed:                  "v1",
 		EventTypeInvoiceIssued:                  "v1",
@@ -148,8 +150,8 @@ func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T
 		EventTypeReplenishmentSettingChanged:   "v1",
 		EventTypeAnalyticsSearchFact:           "v1",
 	}
-	if len(expected) != 63 {
-		t.Fatalf("expected event registry test has %d entries, want 63", len(expected))
+	if len(expected) != 64 {
+		t.Fatalf("expected event registry test has %d entries, want 64", len(expected))
 	}
 	if len(eventTypeVersionRegistry) != len(expected) {
 		t.Fatalf("event registry has %d entries, want %d", len(eventTypeVersionRegistry), len(expected))

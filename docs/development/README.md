@@ -43,11 +43,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 29 | `PurchaseOrderChangedEvent` | `procurement.purchase_order_changed` | `stock-events` |
 | 30 | `SupplierChangedEvent` | `procurement.supplier_changed` | `stock-events` |
 | 31 | `ReplenishmentSettingChangedEvent` | `procurement.replenishment_setting_changed` | `stock-events` |
+| 32 | `OrderDeliveryChangedEvent` | `order.delivery_changed` | `order-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.64.0` | 2026-12-07 | Minor |
 | `v53.63.0` | 2026-12-07 | Minor |
 | `v53.62.0` | 2026-12-06 | Minor |
 | `v53.61.0` | 2026-12-04 | Minor |
@@ -139,6 +141,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.64.0 (2026-12-07)
+
+Customer notice when staff change a delivery date or time window. Orders publishes a new `order.delivery_changed` v1 event on `order-events` (`OrderDeliveryChangedEvent`: `order_id`, `order_number`, `retail_customer_number`, `organisation_access_id`, `market_code`, `country_code`, `depot_code`, `delivery_method`, `previous` and `revised` as `OrderDeliveryWindow` (`delivery_date`, `start_at`, `end_at`, `timezone`), `changed_at`, `override_key`) when a staff delivery override changes the order's delivery date or time window, in the override's transaction and also after shipment. It is not published when only the delivery method, company or fee changes, when the same override is replayed, or for a cancelled order. `start_at` and `end_at` are UTC instants and are omitted when the order has no time window; `delivery_date` is the local date in `timezone` (IANA), which is for display. Consumers notify the customer and use `override_key` as the notification dedupe key; there is no opt-out flag. The Orders override route, its request and response DTOs, validation and the Notification templates stay with the owning services.
+
+The change is additive: no existing type, field, JSON name or event version changes, and no data migration is needed. Services that validate with `IsValid`, and every other `order-events` subscriber, must take this version and acknowledge and skip `order.delivery_changed` before Orders publishes it; Insights takes it first, and Notification consumes the event later. Identity stays on `/v47` and is unaffected. Every other service may bump without code changes.
 
 ## v53.63.0 (2026-12-07)
 
