@@ -21,4 +21,11 @@ type PromotionControls struct {
 	// This is the offer's own snapshot, not a live campaign reference. Pricing
 	// owns eligibility, trusted context, and campaign compatibility validation.
 	Audience *audience.Audience `json:"audience,omitempty"`
+	// DeliveryDestination restricts redemption to orders delivered to the
+	// listed ISO 3166-2 administrative areas or Orders shipping zones. Nil or
+	// an empty scope adds no restriction. Coupons enforce it at redemption.
+	// Pricing rejects it on promotions until promotions can enforce it,
+	// because promotion prices are shown before a delivery address exists.
+	// It restricts redemption only, never coupon receiving eligibility.
+	DeliveryDestination *geography.DeliveryDestinationScope `json:"delivery_destination,omitempty"`
 }
