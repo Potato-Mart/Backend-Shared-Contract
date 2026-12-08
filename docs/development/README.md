@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.66.0` | 2026-12-08 | Minor |
 | `v53.65.0` | 2026-12-08 | Minor |
 | `v53.64.0` | 2026-12-07 | Minor |
 | `v53.63.0` | 2026-12-07 | Minor |
@@ -142,6 +143,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.66.0 (2026-12-08)
+
+Coupon redemption restricted by delivery destination. New `geography.DeliveryDestinationScope` (`administrative_area_codes`: ISO 3166-2 codes such as `AU-NSW`; `shipping_zone_ids`: Orders `/v1/shipping/zones` ids) restricts an offer to orders delivered to the listed places, as opposed to `geographic_scope`, which matches the fulfilment depot path. Both lists empty or omitted means no restriction; when both are set, matching either list is enough. `promotion.PromotionControls` gains `delivery_destination` (`*geography.DeliveryDestinationScope`), so `coupon.Coupon.controls` carries it. Coupons enforce it at redemption only, never in `receiving_eligibility`. Pricing rejects it on promotions until promotions can enforce it, because promotion prices are shown before a delivery address exists. [Backend-Shared-Contract #194](https://github.com/Potato-Mart/Backend-Shared-Contract/issues/194)
+
+New `geography.DeliveryDestination` (`administrative_area_code`: ISO 3166-2 code of the delivery address; `shipping_zone_id`: the Orders shipping zone the order resolved to) is the order fact Orders sends to Pricing with the quote, the checkout-benefit preview and reserve, and the order amendment calls, as an optional `delivery_destination` field on those service-owned requests. Orders verifies both values from the delivery address and shipping quote; they are never client-supplied. The fact is absent for pickup and POS orders. The request DTOs, matching, validation and the coupon-rejected outcome stay with Pricing ([Backend-Pricing #497](https://github.com/Potato-Mart/Backend-Pricing/issues/497)) and Orders ([Backend-Orders #640](https://github.com/Potato-Mart/Backend-Orders/issues/640)).
+
+The change is additive: every new field is omitted when empty, existing coupons and promotions decode unrestricted, and no data migration is needed. Services that strictly decode Pricing coupon or promotion responses (Backend-Customers campaign offers) must adopt this version before any restricted coupon is saved; every other service may bump without code changes.
 
 ## v53.65.0 (2026-12-08)
 
