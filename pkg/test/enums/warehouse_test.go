@@ -46,6 +46,9 @@ func TestWarehouseEnumsValidateKnownValues(t *testing.T) {
 		{name: "warehouseenum.LocationStorageType", valid: []stringEnum{warehouse_enums.LocationStorageAmbient, warehouse_enums.LocationStorageChilled, warehouse_enums.LocationStorageFrozen, warehouse_enums.LocationStorageMixed}, invalid: warehouse_enums.LocationStorageType("DRY")},
 		{name: "warehouseenum.WMSDraftStatus", valid: []stringEnum{warehouse_enums.WMSDraftStatusDraft, warehouse_enums.WMSDraftStatusSubmitted, warehouse_enums.WMSDraftStatusCancelled}, invalid: warehouse_enums.WMSDraftStatus("__invalid__")},
 		{name: "warehouseenum.WMSDraftItemMoveStep", valid: []stringEnum{warehouse_enums.WMSDraftItemMoveStepPending, warehouse_enums.WMSDraftItemMoveStepMoved, warehouse_enums.WMSDraftItemMoveStepDone}, invalid: warehouse_enums.WMSDraftItemMoveStep("__invalid__")},
+		{name: "warehouseenum.StockCountRequestStatus", valid: []stringEnum{warehouse_enums.StockCountRequestStatusPending, warehouse_enums.StockCountRequestStatusApproved, warehouse_enums.StockCountRequestStatusRejected, warehouse_enums.StockCountRequestStatusCancelled}, invalid: warehouse_enums.StockCountRequestStatus("__invalid__")},
+		{name: "warehouseenum.StockCountRequestLineOutcome", valid: []stringEnum{warehouse_enums.StockCountRequestLineOutcomePending, warehouse_enums.StockCountRequestLineOutcomeApplied, warehouse_enums.StockCountRequestLineOutcomeRefused}, invalid: warehouse_enums.StockCountRequestLineOutcome("__invalid__")},
+		{name: "warehouseenum.StockCountRecordSource", valid: []stringEnum{warehouse_enums.StockCountRecordSourceLocationCount, warehouse_enums.StockCountRecordSourceCountRequest, warehouse_enums.StockCountRecordSourceBackfill}, invalid: warehouse_enums.StockCountRecordSource("__invalid__")},
 		{name: "warehouseenum.WMSDraftType", valid: []stringEnum{warehouse_enums.WMSDraftTypeInbound, warehouse_enums.WMSDraftTypeOutbound}, invalid: warehouse_enums.WMSDraftType("__invalid__")},
 	})
 }

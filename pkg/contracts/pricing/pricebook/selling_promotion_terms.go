@@ -37,4 +37,13 @@ type SellingPromotionTerms struct {
 	GroupPackageCount              *int64 `json:"group_package_count,omitempty"`
 	// GiftTiers lists each tier of a multi-tier gift deal.
 	GiftTiers []SellingPromotionGiftTerms `json:"gift_tiers,omitempty"`
+	// PromotionUnits is how many units the shopper buys to get this deal: 1
+	// for a single-unit price deal, the required quantity of a bundle or
+	// quantity deal, qualifier plus gift on a same-SKU BOGO, and the units in
+	// one case on a case deal.
+	PromotionUnits *int64 `json:"promotion_units,omitempty"`
+	// PromotionTotalPrice is the total the shopper pays for PromotionUnits
+	// units under this deal, rounded as checkout rounds. Shelf labels show it
+	// as "Any 2 for $28".
+	PromotionTotalPrice *money.Money `json:"promotion_total_price,omitempty"`
 }
