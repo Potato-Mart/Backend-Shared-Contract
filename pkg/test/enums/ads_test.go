@@ -30,6 +30,12 @@ func TestPaidAdsEnumsValidateKnownValues(t *testing.T) {
 		{name: "adsenum.AdPlacementMode", valid: []stringEnum{ads_enums.AdPlacementModeNew, ads_enums.AdPlacementModeExisting}, invalid: ads_enums.AdPlacementMode("__invalid__")},
 		{name: "adsenum.AdConnectionStatus", valid: []stringEnum{ads_enums.AdConnectionStatusConnected, ads_enums.AdConnectionStatusNotConfigured, ads_enums.AdConnectionStatusNeedsAttention}, invalid: ads_enums.AdConnectionStatus("__invalid__")},
 		{name: "adsenum.AdCredentialStatus", valid: []stringEnum{ads_enums.AdCredentialStatusOK, ads_enums.AdCredentialStatusExpiring, ads_enums.AdCredentialStatusInvalid}, invalid: ads_enums.AdCredentialStatus("__invalid__")},
+		{name: "adsenum.AdCampaignObjective", valid: []stringEnum{ads_enums.AdCampaignObjectiveOutcomeSales, ads_enums.AdCampaignObjectiveOutcomeTraffic, ads_enums.AdCampaignObjectiveOutcomeAppPromotion}, invalid: ads_enums.AdCampaignObjective("__invalid__")},
+		{name: "adsenum.AdCampaignType", valid: []stringEnum{ads_enums.AdCampaignTypeDisplay, ads_enums.AdCampaignTypePerformanceMax}, invalid: ads_enums.AdCampaignType("__invalid__")},
+		{name: "adsenum.AdOptimizationGoal", valid: []stringEnum{ads_enums.AdOptimizationGoalOffsiteConversions, ads_enums.AdOptimizationGoalValue, ads_enums.AdOptimizationGoalLinkClicks, ads_enums.AdOptimizationGoalLandingPageViews, ads_enums.AdOptimizationGoalAppInstalls}, invalid: ads_enums.AdOptimizationGoal("__invalid__")},
+		{name: "adsenum.AdBillingEvent", valid: []stringEnum{ads_enums.AdBillingEventImpressions, ads_enums.AdBillingEventLinkClicks}, invalid: ads_enums.AdBillingEvent("__invalid__")},
+		{name: "adsenum.AdPlatformObjectKind", valid: []stringEnum{ads_enums.AdPlatformObjectKindBudget, ads_enums.AdPlatformObjectKindCampaign, ads_enums.AdPlatformObjectKindAdSet, ads_enums.AdPlatformObjectKindAd}, invalid: ads_enums.AdPlatformObjectKind("__invalid__")},
+		{name: "adsenum.AdPlatformObjectOutcome", valid: []stringEnum{ads_enums.AdPlatformObjectOutcomeCreated, ads_enums.AdPlatformObjectOutcomeDeleted, ads_enums.AdPlatformObjectOutcomeLeftPaused}, invalid: ads_enums.AdPlatformObjectOutcome("__invalid__")},
 	})
 }
 
@@ -61,6 +67,25 @@ func TestPaidAdsEnumWireValues(t *testing.T) {
 		{string(ads_enums.AdPlacementModeExisting), "existing"},
 		{string(ads_enums.AdConnectionStatusNotConfigured), "not_configured"},
 		{string(ads_enums.AdCredentialStatusExpiring), "expiring"},
+		{string(ads_enums.AdCampaignObjectiveOutcomeSales), "outcome_sales"},
+		{string(ads_enums.AdCampaignObjectiveOutcomeTraffic), "outcome_traffic"},
+		{string(ads_enums.AdCampaignObjectiveOutcomeAppPromotion), "outcome_app_promotion"},
+		{string(ads_enums.AdCampaignTypeDisplay), "display"},
+		{string(ads_enums.AdOptimizationGoalValue), "value"},
+		{string(ads_enums.AdOptimizationGoalLinkClicks), "link_clicks"},
+		{string(ads_enums.AdOptimizationGoalLandingPageViews), "landing_page_views"},
+		{string(ads_enums.AdOptimizationGoalAppInstalls), "app_installs"},
+		{string(ads_enums.AdBillingEventImpressions), "impressions"},
+		{string(ads_enums.AdPlatformObjectKindBudget), "budget"},
+		{string(ads_enums.AdPlatformObjectKindCampaign), "campaign"},
+		{string(ads_enums.AdPlatformObjectKindAd), "ad"},
+		{string(ads_enums.AdPlatformObjectOutcomeCreated), "created"},
+		{string(ads_enums.AdPlatformObjectOutcomeDeleted), "deleted"},
+		{string(ads_enums.AdCampaignTypePerformanceMax), "performance_max"},
+		{string(ads_enums.AdOptimizationGoalOffsiteConversions), "offsite_conversions"},
+		{string(ads_enums.AdBillingEventLinkClicks), "link_clicks"},
+		{string(ads_enums.AdPlatformObjectKindAdSet), "ad_set"},
+		{string(ads_enums.AdPlatformObjectOutcomeLeftPaused), "left_paused"},
 	} {
 		if tc.got != tc.want {
 			t.Errorf("paid-ads enum wire value = %q, want %q", tc.got, tc.want)

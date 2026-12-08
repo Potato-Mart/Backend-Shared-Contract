@@ -16,7 +16,10 @@ import (
 // RejectionReasonCodes, which are our own codes rather than platform wording.
 // ValidationCodes are the problems found before submission, for example an
 // image ratio or a landing page that cannot be reached. PlatformAdID is filled
-// once the platform has created the ad.
+// once the platform has created the ad. PlatformObjects lists every object any
+// submission of this draft created and what became of it, including any
+// removed again after a later step failed, so an object left paused by a
+// failed attempt stays visible after a retry.
 type AdDraft struct {
 	DraftID              string                   `json:"draft_id,omitempty"`
 	Platform             ads_enums.AdPlatform     `json:"platform,omitempty"`
@@ -29,6 +32,7 @@ type AdDraft struct {
 	ValidationCodes      []string                 `json:"validation_codes,omitempty"`
 	RejectionReasonCodes []string                 `json:"rejection_reason_codes,omitempty"`
 	PlatformAdID         string                   `json:"platform_ad_id,omitempty"`
+	PlatformObjects      []AdDraftPlatformObject  `json:"platform_objects,omitempty"`
 	MarketCode           string                   `json:"market_code,omitempty"`
 	CreatedBy            string                   `json:"created_by,omitempty"`
 	CreatedAt            *time.Time               `json:"created_at,omitempty"`

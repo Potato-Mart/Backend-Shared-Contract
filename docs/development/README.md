@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.67.0` | 2026-12-08 | Minor |
 | `v53.66.0` | 2026-12-08 | Minor |
 | `v53.65.0` | 2026-12-08 | Minor |
 | `v53.64.0` | 2026-12-07 | Minor |
@@ -143,6 +144,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.67.0 (2026-12-08)
+
+New campaign and ad set from an ad draft. `ads.AdDraftPlacement` gains the creation-only settings a `new` placement needs beside its two `AdChangeSet`s (`campaign`, `ad_set`): `campaign_name`, `ad_set_name`, the Meta `objective` (`AdCampaignObjective`: `outcome_sales`, `outcome_traffic`, `outcome_app_promotion`), `optimization_goal` (`AdOptimizationGoal`: `offsite_conversions`, `value`, `link_clicks`, `landing_page_views`, `app_installs`), `billing_event` (`AdBillingEvent`: `impressions`, `link_clicks`) and `promoted_app` (`AdPromotedApp`: `application_id`, `object_store_url`), and the Google `campaign_type` (`AdCampaignType`: `display`, `performance_max`). `ads.AdDraft` gains `platform_objects`, a list of `AdDraftPlatformObject` (`kind`: `budget`, `campaign`, `ad_set`, `ad`; `id`; `outcome`: `created`, `deleted`, `left_paused`) naming every object any submission of the draft created and what became of it after a mid-way failure, so an object a failed attempt left paused stays listed after a retry. The sales promoted object (the storefront dataset and `PURCHASE`) is not on the draft: Insights supplies it from configuration. Insights owns the draft routes, which settings each platform requires, the objective/goal pairings, the platform translation, validation, rollback and the `paid_ad.publish` rule for creating a campaign or ad set. [Backend-Insights #129](https://github.com/Potato-Mart/Backend-Insights/issues/129)
+
+The change is additive: every new field is omitted when empty, an existing placement and a draft written before this version encode and decode unchanged, and no data migration is needed. Insights adopts this version; every other service may bump without code changes.
 
 ## v53.66.0 (2026-12-08)
 
