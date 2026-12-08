@@ -410,6 +410,8 @@ var modelPackageManifest map[string]string
 // V53.64 adds the Orders-owned OrderDeliveryChangedEvent payload with its
 // OrderDeliveryWindow record; the event type enum only gains
 // order.delivery_changed.
+// V53.66 adds the geography DeliveryDestinationScope and DeliveryDestination
+// records; PromotionControls only gains the optional delivery_destination.
 const exportedTypeManifestDigest = "487648621138a8e207e8d6689acd50c04d53ba5606703bf3dce518e3fa44beea"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
