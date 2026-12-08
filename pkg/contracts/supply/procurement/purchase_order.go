@@ -44,6 +44,12 @@ type PurchaseOrder struct {
 	// stock effect and is distinct from ConfirmedAt, the supplier confirmation.
 	WarehouseConfirmedAt *time.Time `json:"warehouse_confirmed_at,omitempty"`
 	WarehouseConfirmedBy string     `json:"warehouse_confirmed_by,omitempty"`
+	// ArchivedAt and ArchivedBy hide an open order from the current Soon
+	// arrivals list. Archiving is a visibility flag, not a lifecycle state: it
+	// never changes Status, and confirming a receipt against the order clears
+	// both fields. Both are omitted while the order is not archived.
+	ArchivedAt *time.Time `json:"archived_at,omitempty"`
+	ArchivedBy string     `json:"archived_by,omitempty"`
 
 	audit.AuditFields
 }

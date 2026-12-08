@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.65.0` | 2026-12-08 | Minor |
 | `v53.64.0` | 2026-12-07 | Minor |
 | `v53.63.0` | 2026-12-07 | Minor |
 | `v53.62.0` | 2026-12-06 | Minor |
@@ -141,6 +142,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.65.0 (2026-12-08)
+
+Purchase order archive for the Soon arrivals Current and Archived tabs. `procurement.PurchaseOrder` gains `archived_at` and `archived_by`, which hide an open order from the current Soon arrivals list. Archiving is a visibility flag, not a lifecycle state: it never changes `status`, and no `ARCHIVED` status is added. Confirming a receipt against an archived order clears both fields, so the order returns to the current list. Supply owns the archive and unarchive routes, their request bodies, the archivable statuses (`SUBMITTED`, `CONFIRMED`, `PARTIALLY_RECEIVED`), the `archived` list filter, authorization and the history entries it writes. [Backend-Supply #746](https://github.com/Potato-Mart/Backend-Supply/issues/746)
+
+The change is additive: both fields are omitted when empty, existing documents decode as not archived, and no data migration is needed. Supply adopts this version; every other service may bump without code changes.
 
 ## v53.64.0 (2026-12-07)
 
