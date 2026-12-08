@@ -62,6 +62,12 @@ type PriceSnapshot struct {
 	// exact reconciliation still holds. Omitted when the cart had no manual
 	// discount, preserving historical bytes.
 	ManualDiscount *ManualDiscountLineAllocation `json:"manual_discount,omitempty"`
+	// DiscountAdjustments are this line's shares of the order discount
+	// adjustments (OrderDiscountAdjustment) that edits added, in applied
+	// order. Like ManualDiscount they are a breakdown already folded into the
+	// line's money fields and allocations, not an extra adjustment. Omitted
+	// when the line carries no adjustment share.
+	DiscountAdjustments []DiscountAdjustmentLineAllocation `json:"discount_adjustments,omitempty"`
 
 	// SourceAllocationVersion and SourceAllocations are present together for a
 	// mixed-source line, after the consumer explicitly opts into that version.

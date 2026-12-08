@@ -100,8 +100,14 @@ type Order struct {
 	// allocated it onto the item price snapshots and tax. Omitted when the
 	// order had no manual discount.
 	ManualDiscount *quote.CartManualDiscountEvidence `json:"manual_discount,omitempty"`
-	ShippingAmount money.Money                       `json:"shipping_amount"`
-	TaxAmount      money.Money                       `json:"tax_amount"`
+	// DiscountAdjustments are the staff discount adjustments edits added to
+	// the order after it was created, in applied order, frozen from Pricing.
+	// They sit beside ManualDiscount, which an edit never replaces, and are
+	// already included in DiscountAmount and the item price snapshots.
+	// Omitted when the order has none.
+	DiscountAdjustments []quote.OrderDiscountAdjustment `json:"discount_adjustments,omitempty"`
+	ShippingAmount      money.Money                     `json:"shipping_amount"`
+	TaxAmount           money.Money                     `json:"tax_amount"`
 	// TipAmount and SurchargeAmount surface card-terminal-applied
 	// extras. They are part of the customer-paid total and must appear
 	// on tax invoices.

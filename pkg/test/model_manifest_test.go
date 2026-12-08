@@ -417,7 +417,10 @@ var modelPackageManifest map[string]string
 // AdBillingEvent, AdPlatformObjectKind and AdPlatformObjectOutcome leaf
 // enums; AdDraftPlacement only gains optional creation settings and AdDraft
 // only gains the optional platform_objects list.
-const exportedTypeManifestDigest = "1df6d170ae135682b253a7615ce86dda1752abc6f9ee227bc7a1c55f70dfbc94"
+// V53.68 adds the Pricing-owned OrderDiscountAdjustment and
+// DiscountAdjustmentLineAllocation records; PriceSnapshot and Order only gain
+// the optional discount_adjustments list.
+const exportedTypeManifestDigest = "8a3b288279d53f13d440d4c61d0767dcbf13d3c6678f0133f88f74bd98b5715a"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

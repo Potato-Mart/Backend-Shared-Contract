@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.68.0` | 2026-12-08 | Minor |
 | `v53.67.0` | 2026-12-08 | Minor |
 | `v53.66.0` | 2026-12-08 | Minor |
 | `v53.65.0` | 2026-12-08 | Minor |
@@ -144,6 +145,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.68.0 (2026-12-08)
+
+Order discount adjustments added by staff edits. New Pricing-owned `quote.OrderDiscountAdjustment` records one adjustment an order edit added beside the order's create-time special discount (`manual_discount`), which an edit never replaces or removes: `id` (the edit id that added it), `mode` (`ManualDiscountMode`: `percent`, `amount`, `set_total`), exactly one requested value for the mode (`percent_basis_points` signed, `requested_amount` signed, or `target_total`, the new eligible products total), `base_total` (the eligible products total just before the adjustment), the signed `applied_amount` and `applied_tax` (positive takes off, negative adds back; they follow their lines, so a removed line takes its share with it), `reason_code`, `reason`, `actor_user_id`, `applied_at`, and `legacy` (an administrative discount recorded before adjustments existed, carried with its amount unchanged). New `quote.DiscountAdjustmentLineAllocation` (`adjustment_id`, signed `allocated_gross` and `allocated_tax`) is one line's share of one adjustment. `quote.PriceSnapshot` gains `discount_adjustments` (the line's shares, folded into its money fields like `manual_discount`), and `order.Order` gains `discount_adjustments` (every adjustment, in applied order, already included in `discount_amount`). Each edit that includes an adjustment adds one entry; earlier entries stay. Pricing owns valuation, bounds and allocation; Orders owns the edit routes, permissions, the customer-facing projection (which omits the list) and the amendment request and response DTOs.
+
+The change is additive: every new field is omitted when empty, existing orders and price snapshots encode and decode unchanged, and no data migration is needed. Pricing and Orders adopt this version; every other service may bump without code changes.
 
 ## v53.67.0 (2026-12-08)
 
