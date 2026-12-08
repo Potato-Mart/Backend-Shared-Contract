@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.69.0` | 2026-12-08 | Minor |
 | `v53.68.0` | 2026-12-08 | Minor |
 | `v53.67.0` | 2026-12-08 | Minor |
 | `v53.66.0` | 2026-12-08 | Minor |
@@ -145,6 +146,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.69.0 (2026-12-08)
+
+Shelf-label promotion totals, product video and stock count requests. Pricing-owned `pricebook.SellingPromotionTerms` gains `promotion_units` (how many units the shopper buys to get the deal: 1 for a single-unit price deal, the required quantity of a bundle or quantity deal, qualifier plus gift on a same-SKU BOGO, the units in one case on a case deal) and `promotion_total_price` (the total the shopper pays for those units under the deal, rounded as checkout rounds), so ESL labels can show "Any 2 for $28" without deriving it. Supply-owned `product.ProductContent` gains `video`, an optional `classification.ObjectMediaRef` (a managed media code, the same reference as the cover image). New Supply-owned `warehouse.StockCountRequest` is a location count submitted for office approval instead of applied at once: `id`, `number` (`CR-…`), `depot_code`, `location_code`, optional `market_code`, `mode` (EACH, CASE or MIXED, as for location counts), `status` (`StockCountRequestStatus`: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), `reason_code` (the location count reason codes), `note`, `requested_by`, `requested_at`, `decided_by`, `decided_at`, `decision_reason`, `snapshot_token`, `lines`, `revision`, `created_at` and `updated_at`. Each `warehouse.StockCountRequestLine` names `sku_code`, `package_code`, optional `date_mark` and `lot_id`, `expected_base_units`, `counted_base_units`, `result` (`StockCountRequestLineResult`: `PENDING`, `APPLIED`, `REFUSED`), optional `refusal_reason` and the signed `applied_base_units`. New `warehouse.StockCountRecord` is the history entry of one confirmed count of a product and package at a location: `id`, `depot_code`, `location_code`, `sku_code`, `package_code`, optional `date_mark`, `counted_at`, `counted_by`, `matched`, `expected_base_units`, `counted_base_units`, `source` (`StockCountRecordSource`: `location_count`, `count_request`, `backfill`), optional `request_id` and `count_id`. Supply owns the count request routes, numbering, the `stock.count.approve` permission check and the approval rules; Pricing fills the promotion totals.
+
+The change is additive: every new field on an existing model is omitted when empty, existing records encode and decode unchanged, and no data migration is needed. Pricing and Supply adopt this version; every other service may bump without code changes.
 
 ## v53.68.0 (2026-12-08)
 

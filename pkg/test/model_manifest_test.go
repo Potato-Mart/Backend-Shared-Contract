@@ -420,7 +420,12 @@ var modelPackageManifest map[string]string
 // V53.68 adds the Pricing-owned OrderDiscountAdjustment and
 // DiscountAdjustmentLineAllocation records; PriceSnapshot and Order only gain
 // the optional discount_adjustments list.
-const exportedTypeManifestDigest = "8a3b288279d53f13d440d4c61d0767dcbf13d3c6678f0133f88f74bd98b5715a"
+// V53.69 adds the Supply-owned StockCountRequest, StockCountRequestLine and
+// StockCountRecord records and the StockCountRequestStatus,
+// StockCountRequestLineResult and StockCountRecordSource leaf enums;
+// SellingPromotionTerms only gains the optional promotion_units and
+// promotion_total_price, and ProductContent only gains the optional video.
+const exportedTypeManifestDigest = "da1e495ffb095b9a3f7a7cddddd6360bdb7e79963f494d0af9fd1897a6381798"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

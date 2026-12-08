@@ -50,6 +50,8 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 				{GiftBaseUnits: number(1), MinimumOrderAmount: amount(5000)},
 				{QualifierBaseUnits: number(3), GiftBaseUnits: number(2), MinimumOrderAmount: amount(10000)},
 			},
+			PromotionUnits:      number(2),
+			PromotionTotalPrice: amount(2800),
 		},
 	}
 	payload := assertSellingJSON(t, value, `{
@@ -67,7 +69,9 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 			"gift_tiers":[
 				{"gift_base_units":1,"minimum_order_amount":{"amount_minor":5000,"currency":"AUD"}},
 				{"qualifier_base_units":3,"gift_base_units":2,"minimum_order_amount":{"amount_minor":10000,"currency":"AUD"}}
-			]
+			],
+			"promotion_units":2,
+			"promotion_total_price":{"amount_minor":2800,"currency":"AUD"}
 		}
 	}`)
 	var decoded SellingPromotionDisplay
@@ -84,7 +88,8 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 		MinimumOrderAmount: amount, AddonPackagePrice: amount, BundlePackagePrice: amount,
 		DiscountBasisPoints: number(1), DiscountAmount: amount, FixedPackagePrice: amount,
 		MaximumApplicationsPerCustomer: number(1), GroupPackageCount: number(1),
-		GiftTiers: []SellingPromotionGiftTerms{{GiftBaseUnits: number(1)}},
+		GiftTiers:      []SellingPromotionGiftTerms{{GiftBaseUnits: number(1)}},
+		PromotionUnits: number(1), PromotionTotalPrice: amount,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -93,12 +98,20 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 	if err := json.Unmarshal(payload, &decoded); err != nil {
 		t.Fatal(err)
 	}
-	if len(decoded) != 12 {
-		t.Fatalf("terms expose %d fields, want the 12 reviewed ones: %s", len(decoded), payload)
+	if len(decoded) != 14 {
+		t.Fatalf("terms expose %d fields, want the 14 reviewed ones: %s", len(decoded), payload)
 	}
 	for _, forbidden := range []string{"rule_id", "rule_ids", "priority", "stacking", "stackable", "usage_count"} {
 		if _, found := decoded[forbidden]; found {
 			t.Fatalf("terms expose %s", forbidden)
 		}
 	}
+}
+
+func TestSellingPromotionTermsCarryPromotionUnitsAndTotal(t *testing.T) {
+	units := int64(2)
+	assertSellingJSON(t, SellingPromotionDisplay{Kind: "bundle", Conditional: true, Terms: &SellingPromotionTerms{
+		PromotionUnits:      &units,
+		PromotionTotalPrice: &money.Money{AmountMinor: 2800, Currency: "AUD"},
+	}}, `{"kind":"bundle","conditional":true,"applied_to_effective_price":false,"terms":{"promotion_units":2,"promotion_total_price":{"amount_minor":2800,"currency":"AUD"}}}`)
 }
