@@ -6,8 +6,9 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/warehouse/warehouse_enums"
 )
 
-// StockCountRequest is a count of one stock location that staff submit for
-// office approval instead of applying it at once. Number is the human
+// StockCountRequestRecord is a stock count request: a count of one stock
+// location that staff submit for office approval instead of applying it at
+// once. Number is the human
 // reference ("CR-…"). Mode is the location's count mode, as for a direct
 // location count: EACH, CASE or MIXED. ReasonCode uses the same codes as a
 // direct location count. SnapshotToken is the location count snapshot the
@@ -18,7 +19,7 @@ import (
 // apply nothing. DecidedBy, DecidedAt and DecisionReason are set when the
 // request leaves PENDING. Supply owns numbering, validation, permissions and
 // the approval rules.
-type StockCountRequest struct {
+type StockCountRequestRecord struct {
 	ID             string                                  `json:"id"`
 	Number         string                                  `json:"number"`
 	DepotCode      string                                  `json:"depot_code"`

@@ -31,13 +31,13 @@ func assertWarehouseJSON(t *testing.T, value any, want string) []byte {
 
 func TestStockCountRequestPendingOmitsDecisionFields(t *testing.T) {
 	requested := time.Date(2026, 12, 8, 1, 2, 3, 0, time.UTC)
-	request := warehouse.StockCountRequest{
+	request := warehouse.StockCountRequestRecord{
 		ID: "scr_1", Number: "CR-000001", DepotCode: "A7", LocationCode: "A-01-01", Mode: "EACH",
 		Status: warehouse_enums.StockCountRequestStatusPending, ReasonCode: "COUNT_CORRECTION",
 		RequestedBy: "user_1", RequestedAt: requested, SnapshotToken: "snap_1",
 		Lines: []warehouse.StockCountRequestLine{{
 			SKUCode: "A00001", PackageCode: "A00001-EA", ExpectedBaseUnits: 5, CountedBaseUnits: 3,
-			Result: warehouse_enums.StockCountRequestLineResultPending,
+			Result: warehouse_enums.StockCountRequestLineOutcomePending,
 		}},
 		Revision: 1, CreatedAt: requested, UpdatedAt: requested,
 	}
@@ -54,7 +54,7 @@ func TestStockCountRequestDecidedRoundTrip(t *testing.T) {
 	at := time.Date(2026, 12, 8, 1, 2, 3, 0, time.UTC)
 	decided := at.Add(time.Hour)
 	applied := int64(-2)
-	request := warehouse.StockCountRequest{
+	request := warehouse.StockCountRequestRecord{
 		ID: "scr_1", Number: "CR-000001", DepotCode: "A7", LocationCode: "C-01-01", MarketCode: "AU-VIC", Mode: "CASE",
 		Status: warehouse_enums.StockCountRequestStatusApproved, ReasonCode: "MISSING", Note: "top shelf",
 		RequestedBy: "user_1", RequestedAt: at, DecidedBy: "user_2", DecidedAt: &decided, DecisionReason: "checked",
@@ -64,11 +64,11 @@ func TestStockCountRequestDecidedRoundTrip(t *testing.T) {
 				SKUCode: "A00001", PackageCode: "A00001-CS", LotID: "lot_1",
 				DateMark:          &warehouse.InventoryDateMark{Kind: warehouse_enums.InventoryDateMarkBestBefore, DateMarkAt: at, Timezone: "Australia/Melbourne"},
 				ExpectedBaseUnits: 24, CountedBaseUnits: 22,
-				Result: warehouse_enums.StockCountRequestLineResultApplied, AppliedBaseUnits: &applied,
+				Result: warehouse_enums.StockCountRequestLineOutcomeApplied, AppliedBaseUnits: &applied,
 			},
 			{
 				SKUCode: "A00002", PackageCode: "A00002-CS", ExpectedBaseUnits: 0, CountedBaseUnits: 12,
-				Result: warehouse_enums.StockCountRequestLineResultRefused, RefusalReason: "no_cost",
+				Result: warehouse_enums.StockCountRequestLineOutcomeRefused, RefusalReason: "no_cost",
 			},
 		},
 		Revision: 2, CreatedAt: at, UpdatedAt: decided,
@@ -77,7 +77,7 @@ func TestStockCountRequestDecidedRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var decoded warehouse.StockCountRequest
+	var decoded warehouse.StockCountRequestRecord
 	if err := json.Unmarshal(payload, &decoded); err != nil || !reflect.DeepEqual(decoded, request) {
 		t.Fatalf("round trip = %+v, %v", decoded, err)
 	}
