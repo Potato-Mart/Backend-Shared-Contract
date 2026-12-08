@@ -412,7 +412,12 @@ var modelPackageManifest map[string]string
 // order.delivery_changed.
 // V53.66 adds the geography DeliveryDestinationScope and DeliveryDestination
 // records; PromotionControls only gains the optional delivery_destination.
-const exportedTypeManifestDigest = "487648621138a8e207e8d6689acd50c04d53ba5606703bf3dce518e3fa44beea"
+// V53.67 adds the Insights-owned AdPromotedApp and AdDraftPlatformObject
+// records and the AdCampaignObjective, AdCampaignType, AdOptimizationGoal,
+// AdBillingEvent, AdPlatformObjectKind and AdPlatformObjectOutcome leaf
+// enums; AdDraftPlacement only gains optional creation settings and AdDraft
+// only gains the optional platform_objects list.
+const exportedTypeManifestDigest = "1df6d170ae135682b253a7615ce86dda1752abc6f9ee227bc7a1c55f70dfbc94"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
