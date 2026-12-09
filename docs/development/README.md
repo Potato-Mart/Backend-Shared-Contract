@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.71.0` | 2026-12-09 | Minor |
 | `v53.70.0` | 2026-12-09 | Minor |
 | `v53.69.0` | 2026-12-08 | Minor |
 | `v53.68.0` | 2026-12-08 | Minor |
@@ -147,6 +148,16 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.71.0 (2026-12-09)
+
+Customer messaging authoring. New Notification-owned package `contracts/notification/link` defines `LinkTarget`, a typed destination that each client resolves to its own route: `kind` (`LinkTargetKind`: `campaign`, `promotion`, `coupon`, `brand`, `product`, `selection`, `page`, `web`), `ref` (the campaign code, promotion id, coupon id, brand slug, product SKU code, selection slug, or the category key of a category page), `page_code` (`LinkPageCode`: `home`, `cart`, `orders`, `gift_cards`, `points`, `category`) for page targets, and `url` (absolute https) for web targets, which are valid in email only. Opening a coupon target claims the coupon for the signed-in customer. `push.PushNotification` gains an optional `target`; authored customer messages use it and leave `action_url` and `image` empty, while templates keep `action_url`.
+
+Email blocks gain links and products. `template.EmailTemplateBlock` gains `target` (a button links with exactly one of `action_url` or `target`; a target on an image makes it a link), `links` (paragraph text marks linked words as `[words]{n}`, n from 1 to 20, and each `template.EmailTextLink` pairs an `id` with its `target`; every marker has one link, no link is unused and markers do not nest) and `products`. The new block kind `products` carries `template.EmailProductsBlock`: `source` (`EmailProductsSource`: `skus`, `selection`, `brand`), `sku_codes` (1 to 12 for skus), `selection_slug`, `brand_slug`, `columns` (2 or 3), `limit` (3, 6 or 9 for selection and brand) and `show_price`. `template.EmailBlockStyle` gains `background_color` and `text_color` (`#RRGGBB`, button blocks only). A text placeholder token may carry a fallback, `{{customer.given_name|"there"}}`: a double-quoted literal of at most 40 characters printed when the value is blank, which translations may translate.
+
+New Notification-owned package `contracts/notification/message` describes staff-authored customer messages. `CustomerMessage` has `code`, `country_code`, `title` (1 to 120 characters after trimming, staff-facing), `channel` (push or email, one per message), `topic_code`, `audience`, `content` (the existing `template.NotificationContent`), `status` (`CustomerMessageStatus`: `draft`, `scheduled`, `sending`, `sent`, `failed`), `scheduled_at` (UTC), `recipient_count`, `sent_at`, `delivery`, `revision` and the audit fields; `CustomerMessageSummary` is its list row. `CustomerMessageAudience` is saved as rules and resolved again at send: `states` (NSW, VIC, QLD, WA, SA, TAS, ACT, NT; empty means all), `gender` (`AudienceGender`: `any`, `female`, `male`, `non_binary`), `include_unset_gender` and `orders` (`CustomerMessageOrderRule`: `mode` as `AudienceOrderMode` `none` or `count`, `min_count` 0 to 1000 meaning more than that many orders, and `from` before `to`, UTC, at most two years apart). `CustomerMessageDeliverySummary` carries totals (`CustomerMessageDeliveryCounts`: `sent_to`, `delivered`, `failed`, `skipped`, each recipient counted once by its latest run) and `runs`, each a `CustomerMessageDeliveryRun` with `run_id`, `kind` (`CustomerMessageRunKind`: `send`, `resend`), `scope` (`CustomerMessageRunScope`: `all`, `failed`), `started_at`, `completed_at`, `status` (`CustomerMessageRunStatus`: `queued`, `sending`, `completed`, `failed`) and its own counts. `CustomerMessageHistoryEvent` has `id`, `type` (`CustomerMessageEventType`: `created`, `edited`, `scheduled`, `rescheduled`, `unscheduled`, `sent`, `resent`, `deleted`), `actor` (staff email), `at`, `changed_fields` (`CustomerMessageField`: `title`, `channel`, `topic`, `push_title`, `push_body`, `push_target`, `subject`, `preheader`, `email_blocks`, `audience`, `translations`), `detail` and `recipient_count`. Notification owns the routes, the send, schedule, unschedule, resend (scope `failed` or `all`) and test-send (one of `en`, `zh-TW`, `zh-CN`) request bodies, validation, audience resolution, scheduling and delivery.
+
+The change is additive: every new field on an existing model is omitted when empty, existing templates, messages and notifications encode and decode unchanged, and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.70.0 (2026-12-09)
 

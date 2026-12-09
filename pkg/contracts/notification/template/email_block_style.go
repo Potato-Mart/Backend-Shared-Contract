@@ -5,7 +5,13 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notific
 // EmailBlockStyle is a bounded block presentation override. Omitted tokens
 // inherit the enclosing email theme/renderer defaults. All locales retain the
 // same style for a given block ID; a translator cannot change it.
+//
+// BackgroundColor and TextColor are #RRGGBB hex colours (six hex digits,
+// either case) and are valid on button blocks only; they override the theme's
+// button colours for that one button.
 type EmailBlockStyle struct {
-	Alignment template_enums.EmailAlignment `json:"alignment,omitempty"`
-	Spacing   template_enums.EmailSpacing   `json:"spacing,omitempty"`
+	Alignment       template_enums.EmailAlignment `json:"alignment,omitempty"`
+	Spacing         template_enums.EmailSpacing   `json:"spacing,omitempty"`
+	BackgroundColor string                        `json:"background_color,omitempty"`
+	TextColor       string                        `json:"text_color,omitempty"`
 }

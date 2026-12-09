@@ -15,6 +15,7 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/identity/access"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/identity/account"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/identity/authorisation"
+	notificationmessage "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/message"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/preference"
 	notificationtemplate "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/template"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/shipping"
@@ -81,6 +82,7 @@ var v34TypePolicyRegistry = map[string]typePolicy{
 	"carrier booking edits":                 {reflect.TypeOf(courier.CarrierBookingEdits{}), false, false},
 	"carrier booking time window":           {reflect.TypeOf(courier.CarrierBookingTimeWindow{}), false, false},
 	"carrier booking request summary entry": {reflect.TypeOf(courier.CarrierBookingRequestSummaryEntry{}), false, false},
+	"customer message":                      {reflect.TypeOf(notificationmessage.CustomerMessage{}), true, false},
 	"notification template":                 {reflect.TypeOf(notificationtemplate.NotificationTemplate{}), true, false},
 	"notification template binding":         {reflect.TypeOf(notificationtemplate.NotificationTemplateBinding{}), true, false},
 	"notification template version":         {reflect.TypeOf(notificationtemplate.NotificationTemplateVersion{}), false, false},
