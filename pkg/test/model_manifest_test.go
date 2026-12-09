@@ -160,6 +160,10 @@ var v33ModelPackageManifest = map[string]string{
 	"contracts/notification/core/notification_enums":                 "enum",
 	"contracts/notification/delivery":                                "record",
 	"contracts/notification/email":                                   "record",
+	"contracts/notification/link":                                    "record",
+	"contracts/notification/link/link_enums":                         "enum",
+	"contracts/notification/message":                                 "record",
+	"contracts/notification/message/message_enums":                   "enum",
 	"contracts/notification/preference":                              "record",
 	"contracts/notification/push":                                    "record",
 	"contracts/notification/sms":                                     "record",
@@ -427,7 +431,18 @@ var modelPackageManifest map[string]string
 // promotion_total_price, and ProductContent only gains the optional video.
 // V53.70 adds the Pricing-owned SellingPromotionTierTerms record;
 // SellingPromotionTerms only gains the optional tiers and tier_mix_allowed.
-const exportedTypeManifestDigest = "dc8a6edda81baf15dc0818c27d72f2ccd0f3b79f95de2aa3216c1792369076a5"
+// V53.71 adds the Notification-owned contracts/notification/link package
+// (LinkTarget with the LinkTargetKind and LinkPageCode leaf enums) and the
+// contracts/notification/message package (CustomerMessage, its summary,
+// audience, order rule, delivery counts, run and summary, and history event,
+// with the CustomerMessageStatus, AudienceGender, AudienceOrderMode,
+// CustomerMessageRunKind, CustomerMessageRunScope, CustomerMessageRunStatus,
+// CustomerMessageEventType and CustomerMessageField leaf enums), and the
+// EmailTextLink and EmailProductsBlock template records with the
+// EmailProductsSource leaf enum; PushNotification, EmailTemplateBlock and
+// EmailBlockStyle only gain optional fields and EmailTemplateBlockKind only
+// gains products.
+const exportedTypeManifestDigest = "56cfabbb5e1c48e86e41fa3a20460eb0714b28a50e9fb3add1495184efd8215f"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

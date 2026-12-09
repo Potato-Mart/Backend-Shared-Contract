@@ -24,6 +24,7 @@ func TestDomainOwnershipPackagesArePopulated(t *testing.T) {
 		"contracts/pricing/wallet/balance", "contracts/pricing/wallet/ledger", "contracts/pricing/wallet/points", "contracts/pricing/wallet/giftcard", "contracts/pricing/wallet/reward", "contracts/pricing/wallet/reservation",
 		"contracts/notification/core", "contracts/notification/email", "contracts/notification/sms", "contracts/notification/push", "contracts/notification/preference", "contracts/notification/delivery",
 		"contracts/notification/template", "contracts/notification/template/template_enums",
+		"contracts/notification/link", "contracts/notification/link/link_enums", "contracts/notification/message", "contracts/notification/message/message_enums",
 		"contracts/insights/analytics", "contracts/insights/sales", "contracts/insights/customer", "contracts/insights/rankings",
 		"contracts/insights/ads", "contracts/insights/ads/ads_enums",
 		"contracts/marketing/campaign", "contracts/marketing/audience", "contracts/marketing/message",
