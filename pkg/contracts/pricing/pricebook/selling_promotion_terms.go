@@ -46,4 +46,13 @@ type SellingPromotionTerms struct {
 	// units under this deal, rounded as checkout rounds. Shelf labels show it
 	// as "Any 2 for $28".
 	PromotionTotalPrice *money.Money `json:"promotion_total_price,omitempty"`
+	// Tiers lists every tier of a tiered-price deal in ascending threshold
+	// order. PromotionUnits and PromotionTotalPrice still describe the lowest
+	// tier only; clients that want another tier read it here.
+	Tiers []SellingPromotionTierTerms `json:"tiers,omitempty"`
+	// TierMixAllowed says the units of every product the deal names pool
+	// toward one tier threshold. It is never set without Tiers. When Tiers is
+	// present and this flag is absent, each product counts toward a threshold
+	// on its own.
+	TierMixAllowed bool `json:"tier_mix_allowed,omitempty"`
 }

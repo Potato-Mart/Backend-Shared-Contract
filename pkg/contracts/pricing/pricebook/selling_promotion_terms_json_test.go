@@ -11,6 +11,7 @@ import (
 func TestSellingPromotionTermsOmitAbsentFields(t *testing.T) {
 	assertSellingJSON(t, SellingPromotionTerms{}, `{}`)
 	assertSellingJSON(t, SellingPromotionGiftTerms{}, `{}`)
+	assertSellingJSON(t, SellingPromotionTierTerms{}, `{"minimum_base_units":0}`)
 	assertSellingJSON(t, SellingPromotionDisplay{Kind: "bogo"},
 		`{"kind":"bogo","conditional":false,"applied_to_effective_price":false}`)
 }
@@ -52,6 +53,12 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 			},
 			PromotionUnits:      number(2),
 			PromotionTotalPrice: amount(2800),
+			Tiers: []SellingPromotionTierTerms{
+				{MinimumBaseUnits: 2, DiscountBasisPoints: number(1000), PromotionTotalPrice: amount(1980)},
+				{MinimumBaseUnits: 3, UnitPrice: amount(900), PromotionTotalPrice: amount(2700)},
+				{MinimumBaseUnits: 6, TotalPrice: amount(4800)},
+			},
+			TierMixAllowed: true,
 		},
 	}
 	payload := assertSellingJSON(t, value, `{
@@ -71,7 +78,13 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 				{"qualifier_base_units":3,"gift_base_units":2,"minimum_order_amount":{"amount_minor":10000,"currency":"AUD"}}
 			],
 			"promotion_units":2,
-			"promotion_total_price":{"amount_minor":2800,"currency":"AUD"}
+			"promotion_total_price":{"amount_minor":2800,"currency":"AUD"},
+			"tiers":[
+				{"minimum_base_units":2,"discount_basis_points":1000,"promotion_total_price":{"amount_minor":1980,"currency":"AUD"}},
+				{"minimum_base_units":3,"unit_price":{"amount_minor":900,"currency":"AUD"},"promotion_total_price":{"amount_minor":2700,"currency":"AUD"}},
+				{"minimum_base_units":6,"total_price":{"amount_minor":4800,"currency":"AUD"}}
+			],
+			"tier_mix_allowed":true
 		}
 	}`)
 	var decoded SellingPromotionDisplay
@@ -90,6 +103,8 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 		MaximumApplicationsPerCustomer: number(1), GroupPackageCount: number(1),
 		GiftTiers:      []SellingPromotionGiftTerms{{GiftBaseUnits: number(1)}},
 		PromotionUnits: number(1), PromotionTotalPrice: amount,
+		Tiers:          []SellingPromotionTierTerms{{MinimumBaseUnits: 2, DiscountBasisPoints: number(1)}},
+		TierMixAllowed: true,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -98,12 +113,21 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 	if err := json.Unmarshal(payload, &decoded); err != nil {
 		t.Fatal(err)
 	}
-	if len(decoded) != 14 {
-		t.Fatalf("terms expose %d fields, want the 14 reviewed ones: %s", len(decoded), payload)
+	if len(decoded) != 16 {
+		t.Fatalf("terms expose %d fields, want the 16 reviewed ones: %s", len(decoded), payload)
 	}
 	for _, forbidden := range []string{"rule_id", "rule_ids", "priority", "stacking", "stackable", "usage_count"} {
 		if _, found := decoded[forbidden]; found {
 			t.Fatalf("terms expose %s", forbidden)
+		}
+	}
+	var tiers []map[string]json.RawMessage
+	if err := json.Unmarshal(decoded["tiers"], &tiers); err != nil || len(tiers) != 1 {
+		t.Fatalf("tiers: %s %v", decoded["tiers"], err)
+	}
+	for _, forbidden := range []string{"rule_id", "priority", "stacking", "mix_allowed"} {
+		if _, found := tiers[0][forbidden]; found {
+			t.Fatalf("tier terms expose %s", forbidden)
 		}
 	}
 }
@@ -114,4 +138,30 @@ func TestSellingPromotionTermsCarryPromotionUnitsAndTotal(t *testing.T) {
 		PromotionUnits:      &units,
 		PromotionTotalPrice: &money.Money{AmountMinor: 2800, Currency: "AUD"},
 	}}, `{"kind":"bundle","conditional":true,"applied_to_effective_price":false,"terms":{"promotion_units":2,"promotion_total_price":{"amount_minor":2800,"currency":"AUD"}}}`)
+}
+
+// A 2 @ 10% off / 3 @ 15% off ladder on an $11 product: the first tier still
+// fills promotion_units and promotion_total_price, and every tier carries its
+// own checkout total. The mix flag is omitted when each product counts alone.
+func TestSellingPromotionTermsCarryTierLadder(t *testing.T) {
+	units := int64(2)
+	tenPercent, fifteenPercent := int64(1000), int64(1500)
+	ladder := func(mix bool) SellingPromotionDisplay {
+		return SellingPromotionDisplay{Kind: "tiered_pricing", Conditional: true, Terms: &SellingPromotionTerms{
+			PromotionUnits:      &units,
+			PromotionTotalPrice: &money.Money{AmountMinor: 1980, Currency: "AUD"},
+			Tiers: []SellingPromotionTierTerms{
+				{MinimumBaseUnits: 2, DiscountBasisPoints: &tenPercent, PromotionTotalPrice: &money.Money{AmountMinor: 1980, Currency: "AUD"}},
+				{MinimumBaseUnits: 3, DiscountBasisPoints: &fifteenPercent, PromotionTotalPrice: &money.Money{AmountMinor: 2805, Currency: "AUD"}},
+			},
+			TierMixAllowed: mix,
+		}}
+	}
+	const prefix = `{"kind":"tiered_pricing","conditional":true,"applied_to_effective_price":false,"terms":{` +
+		`"promotion_units":2,"promotion_total_price":{"amount_minor":1980,"currency":"AUD"},`
+	const tiers = `"tiers":[` +
+		`{"minimum_base_units":2,"discount_basis_points":1000,"promotion_total_price":{"amount_minor":1980,"currency":"AUD"}},` +
+		`{"minimum_base_units":3,"discount_basis_points":1500,"promotion_total_price":{"amount_minor":2805,"currency":"AUD"}}]`
+	assertSellingJSON(t, ladder(true), prefix+tiers+`,"tier_mix_allowed":true}}`)
+	assertSellingJSON(t, ladder(false), prefix+tiers+`}}`)
 }

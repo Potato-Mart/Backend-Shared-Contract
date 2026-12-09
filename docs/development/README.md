@@ -49,6 +49,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.70.0` | 2026-12-09 | Minor |
 | `v53.69.0` | 2026-12-08 | Minor |
 | `v53.68.0` | 2026-12-08 | Minor |
 | `v53.67.0` | 2026-12-08 | Minor |
@@ -146,6 +147,12 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.70.0 (2026-12-09)
+
+Tier ladder on shelf-label promotion terms. New Pricing-owned `pricebook.SellingPromotionTierTerms` is one tier of a tiered-price deal as shown to a customer: `minimum_base_units` (the tier's threshold), exactly one authored offer (`unit_price` for a fixed price per unit, `total_price` for a fixed price of the threshold units together, or `discount_basis_points` for a percentage off), and `promotion_total_price` (what checkout charges for exactly the threshold units of the display line's product under this tier alone, rounded and taxed as checkout does; omitted when checkout would not apply the tier to that line on its own or the total could not be priced, such as a threshold that is not a whole number of the line's packages). `pricebook.SellingPromotionTerms` gains `tiers` (every tier, ascending threshold) and `tier_mix_allowed` (the units of every product the deal names pool toward one threshold; never set without `tiers`, and absent with `tiers` means each product counts on its own). `promotion_units` and `promotion_total_price` keep their meaning and still describe the lowest tier only. A higher tier may be a shallower discount than a lower one, so clients compare tiers by `promotion_total_price` per unit. Pricing fills the ladder and owns whether a tier applies; Supply reads it to print the tier with the lowest unit price on ESL labels.
+
+The change is additive: every new field on an existing model is omitted when empty, existing records encode and decode unchanged, and no data migration is needed. Pricing and Supply adopt this version; every other service may bump without code changes.
 
 ## v53.69.0 (2026-12-08)
 
