@@ -425,7 +425,9 @@ var modelPackageManifest map[string]string
 // StockCountRequestLineOutcome and StockCountRecordSource leaf enums;
 // SellingPromotionTerms only gains the optional promotion_units and
 // promotion_total_price, and ProductContent only gains the optional video.
-const exportedTypeManifestDigest = "248bfa0ccaa3a35f97f34ad0f3f4e399e98ebb46d40c5a1b664d4d0ff319ba20"
+// V53.70 adds the Pricing-owned SellingPromotionTierTerms record;
+// SellingPromotionTerms only gains the optional tiers and tier_mix_allowed.
+const exportedTypeManifestDigest = "dc8a6edda81baf15dc0818c27d72f2ccd0f3b79f95de2aa3216c1792369076a5"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
