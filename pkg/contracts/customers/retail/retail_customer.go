@@ -24,6 +24,7 @@ type RetailCustomer struct {
 	Commerce              RetailCustomerCommerceProfile                `json:"commerce"`
 	Referral              *RetailCustomerReferralProfile               `json:"referral,omitempty"`
 	ProfileCompletion     *RetailCustomerProfileCompletion             `json:"profile_completion,omitempty"`
+	StaffVerification     *RetailCustomerStaffVerification             `json:"staff_verification,omitempty"`
 	DefaultShipping       *party.ContactAddress                        `json:"default_shipping,omitempty"`
 	DefaultBilling        *party.ContactAddress                        `json:"default_billing,omitempty"`
 	BillingSameAsDelivery bool                                         `json:"billing_same_as_delivery"`

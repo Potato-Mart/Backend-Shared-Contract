@@ -451,7 +451,15 @@ var modelPackageManifest map[string]string
 // V53.73 adds no exported type: OrderItemFact, OrderFact, RefundItemFact,
 // RefundFact and PaymentFact only gain optional revenue, refund-tax, reason
 // and failure-category fields.
-const exportedTypeManifestDigest = "2eb8c8fe635c400eb0f6bcafef641a653099c762e6cee41397e34aa9f9fa8214"
+// V53.74 adds the Customers-owned RetailCustomerStaffVerification and
+// RetailCustomerContactVerification records, the CustomerMergeOperation,
+// CustomerMergePeerReceipt, CustomerMergePreview, CustomerMergePeerPreview,
+// CustomerMergeRefusal, CustomerMergeConflict and CustomerMergeSubject
+// records, the CustomerMergeStatus, CustomerMergePeerStatus,
+// CustomerMergeService and CustomerMergeRefusalReason leaf enums and the
+// CustomerMergedEvent payload; RetailCustomer and RetailCustomerLifecycle only
+// gain optional fields and the event type enum only gains customer.merged.
+const exportedTypeManifestDigest = "e1e88ebb64087791c1d340227e6ea03cf6cd19c92e1805b008d6cfc6a4c11a7c"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

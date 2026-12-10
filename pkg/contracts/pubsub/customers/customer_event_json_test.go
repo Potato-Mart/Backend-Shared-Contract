@@ -131,3 +131,13 @@ func assertV5358RoundTrip[T any](t *testing.T, value T, wantKeys ...string) {
 		t.Fatalf("%T did not round-trip:\n got %+v\nwant %+v", value, decoded, value)
 	}
 }
+
+func TestCustomerMergedEventRoundTrip(t *testing.T) {
+	occurredAt := time.Date(2026, 12, 10, 1, 2, 3, 0, time.UTC)
+	assertV5358RoundTrip(t, event.CustomerMergedEvent{
+		MergeOperationID:     "merge-1",
+		SourceCustomerNumber: "RC-1",
+		TargetCustomerNumber: "RC-2",
+		OccurredAt:           occurredAt,
+	}, "merge_operation_id", "source_customer_number", "target_customer_number", "occurred_at")
+}
