@@ -51,6 +51,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.73.0` | 2026-12-10 | Minor |
 | `v53.72.0` | 2026-12-10 | Minor |
 | `v53.71.0` | 2026-12-09 | Minor |
 | `v53.70.0` | 2026-12-09 | Minor |
@@ -151,6 +152,16 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.73.0 (2026-12-10)
+
+Net revenue, refund and payment-failure analytics members. Net revenue is merchandise value before GST, after every discount, less refunds before GST; delivery is reported apart, as charged, and gift card sales are not revenue.
+
+- **Order facts (Orders).** `sales.OrderItemFact` gains `net_amount` (the line before GST, after the discounts inside the line), `tax_amount` (the GST on it, so `gross` = `net_amount` + `tax_amount`), `order_discount_net` (the line's share before GST of an order-level discount collected outside the line amounts, the merchandise coupon) and `gift_card` (a gift card sold on the order). `orders.OrderFact` gains `shipping_amount` (the delivery fee as charged, GST included; no delivery GST is computed).
+- **Refund facts (Payments).** `payments.RefundFact` gains `reason_code`, `merchandise_net` and `merchandise_tax` (the merchandise part of `amount` before GST and its GST), `shipping_amount` (the delivery part, as charged), `tax_evidence` (`line_apportioned`, from the refunded lines' frozen tax, or `unapportioned` for an amount-only refund, which leaves `merchandise_net` absent), `gift_card_sale`, `channel` and `buyer_type`. `sales.RefundItemFact` gains `amount_ex_tax` and `tax_amount`.
+- **Payment facts (Payments).** `payments.PaymentFact` gains `failure_category` on failed payments (`declined`, `insufficient_funds`, `authentication_failed`, `expired_card`, `incorrect_details`, `processing_error`).
+
+The change is additive: every new member is omitted when empty, so stored facts keep their content hash, `analytics.order_fact`, `analytics.refund_fact` and `analytics.payment_fact` keep their event versions, and no data migration is needed. Insights decodes these facts strictly, so Insights takes this version before Orders or Payments publish the new members. Orders, Payments and Insights adopt this version; every other service may bump without code changes.
 
 ## v53.72.0 (2026-12-10)
 

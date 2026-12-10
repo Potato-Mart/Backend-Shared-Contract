@@ -29,4 +29,8 @@ type PaymentFact struct {
 	RetailCustomerNumber string `json:"retail_customer_number,omitempty"`
 	POSSessionID         string `json:"pos_session_id,omitempty"`
 	RegisterCode         string `json:"register_code,omitempty"`
+	// FailureCategory is the customer-safe category of a failed payment
+	// (declined, insufficient_funds, authentication_failed, expired_card,
+	// incorrect_details, processing_error); empty for other statuses.
+	FailureCategory string `json:"failure_category,omitempty"`
 }
