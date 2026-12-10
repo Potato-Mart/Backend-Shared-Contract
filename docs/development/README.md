@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.76.0` | 2026-12-10 | Minor |
 | `v53.75.0` | 2026-12-10 | Minor |
 | `v53.74.0` | 2026-12-10 | Minor |
 | `v53.73.0` | 2026-12-10 | Minor |
@@ -155,6 +156,17 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.76.0 (2026-12-10)
+
+Carrier cost on shipping rates, quantity-deal group mode, and new customer email blocks and designs (Potato-Mart/Backend-Shared-Contract#206, Potato-Mart/Backend-Supply#781, Potato-Mart/Backend-Notification#148).
+
+- **Rate cost (Orders).** `shipping.Rate` gains optional `cost` (`shipping.RateCost`): what the carrier charges Potato Mart for one delivery on the rate. `delivery` (`shipping.RateDeliveryCost`: `base_fee`, `included_boxes`, `extra_box_fee`) costs `base_fee + max(0, boxes - included_boxes) * extra_box_fee`; `transfer` (`shipping.RateTransferCost`: `per_box_fee`, `fuel_levy_basis_points`) costs `boxes * per_box_fee * (1 + fuel_levy_basis_points / 10000)`. Both parts are optional and add up. Amounts exclude GST, are nonnegative and use the currency of the rate's `price`; `included_boxes` is at least 1 and the fuel levy is 0 to 10000 basis points. The cost is staff-only: owning services clear it from checkout, storefront and other public projections. The JSON matches Orders' current staff rate read; Orders keeps validation and the calculation. A rate without a cost marshals exactly as before.
+- **Quantity-deal group mode (Pricing, Supply).** New leaf enum `pricebook_enums.SellingPromotionGroupMode` (`mixed`, `same_product`). `pricebook.SellingPromotionTerms` gains optional `group_mode`, set on `quantity_discount` deals: `mixed` pools every product the deal names, `same_product` counts each product on its own. Absent means unknown, and consumers keep today's mixed wording for it, so a publisher that has not filled it yet never turns a mix-and-match deal into "buy N" on a shelf label.
+- **Email blocks (Notification).** `template_enums.EmailTemplateBlockKind` gains `social_links` and `image_text`. `template.EmailTemplateBlock` gains `social_links` (1 to 8 `template.EmailSocialLink` entries of `platform` and `url`, each platform at most once; new leaf enum `template_enums.EmailSocialPlatform`: `facebook`, `instagram`, `tiktok`, `youtube`, `x`, `linkedin`), `heading`, `button_text` and `image_position` (new leaf enum `template_enums.EmailImagePosition`: `left`, `right`; absent means left). An `image_text` block reuses `media` and `alt_text` for its image, `text` (with optional paragraph `links`) for its body and `target` for its optional button, which also links the image; `button_text` requires `target`. `template.EmailProductsBlock` gains optional `layout` (new leaf enum `template_enums.EmailProductsLayout`: `grid`, `alternating`; absent means grid); an alternating block shows one product per row with images on alternate sides and leaves `columns` at 0.
+- **Email designs (Notification).** New `message.EmailDesign` (`id`, `country_code`, `name`, `content` and audit fields): a reusable email layout, with the same `template.NotificationContent` shape as an email customer message, that staff start a new message from. It is separate from notification templates and is never sent. Its routes, validation and storage stay in Notification.
+
+The change is additive: every new field is omitted when empty, stored records keep their shape and no data migration is needed. Orders, Pricing, Supply and Notification adopt this version; every other service may bump without code changes.
 
 ## v53.75.0 (2026-12-10)
 

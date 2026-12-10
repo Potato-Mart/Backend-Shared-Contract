@@ -11,7 +11,8 @@ import (
 // Text and exactly one of ActionURL or Target; image: Media, AltText (explicit
 // empty alt is decorative) and optional Target, which makes the image a link;
 // divider: no payload; system_section: SectionCode only; products: Products
-// only. Style is an optional presentation value for editable blocks;
+// only; social_links: SocialLinks only; image_text: see below. Style is an
+// optional presentation value for editable blocks;
 // protected system sections use server-owned style. Notification rejects
 // irrelevant fields and preserves nontext values across translations.
 // SectionCode is an open owner-managed identifier with no runtime payload;
@@ -26,6 +27,19 @@ import (
 //
 // Authored customer messages link with Target. Templates keep ActionURL on
 // buttons, and ActionURL keeps its existing meaning.
+//
+// social_links: SocialLinks lists 1 to 8 EmailSocialLink entries, drawn as one
+// row of icons in that order, each platform at most once. The links are
+// identical in every language variant.
+//
+// image_text: an image beside text. Media and AltText describe the image as
+// on an image block. Heading is the optional heading text and Text the body
+// text, which may carry Links markers as on a paragraph. An optional button
+// is ButtonText with Target (ButtonText requires Target); a Target also
+// makes the image a link. ImagePosition is left (also when absent) or right;
+// narrow screens stack the image above the text. Heading, Text, ButtonText
+// and AltText are translatable; Media, Target, Links and ImagePosition are
+// identical in every language variant.
 type EmailTemplateBlock struct {
 	ID          string                                `json:"id"`
 	Kind        template_enums.EmailTemplateBlockKind `json:"kind"`
@@ -39,4 +53,9 @@ type EmailTemplateBlock struct {
 	SectionCode string                                `json:"section_code,omitempty"`
 	Products    *EmailProductsBlock                   `json:"products,omitempty"`
 	Style       *EmailBlockStyle                      `json:"style,omitempty"`
+
+	SocialLinks   []EmailSocialLink                 `json:"social_links,omitempty"`
+	Heading       *string                           `json:"heading,omitempty"`
+	ButtonText    *string                           `json:"button_text,omitempty"`
+	ImagePosition template_enums.EmailImagePosition `json:"image_position,omitempty"`
 }

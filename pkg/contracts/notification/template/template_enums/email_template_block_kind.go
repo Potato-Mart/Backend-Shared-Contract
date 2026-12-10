@@ -11,12 +11,14 @@ const (
 	EmailTemplateBlockKindDivider       EmailTemplateBlockKind = "divider"
 	EmailTemplateBlockKindSystemSection EmailTemplateBlockKind = "system_section"
 	EmailTemplateBlockKindProducts      EmailTemplateBlockKind = "products"
+	EmailTemplateBlockKindSocialLinks   EmailTemplateBlockKind = "social_links"
+	EmailTemplateBlockKindImageText     EmailTemplateBlockKind = "image_text"
 )
 
 // IsValid reports whether the value is a supported EmailTemplateBlockKind.
 func (v EmailTemplateBlockKind) IsValid() bool {
 	switch v {
-	case EmailTemplateBlockKindHeading, EmailTemplateBlockKindParagraph, EmailTemplateBlockKindButton, EmailTemplateBlockKindImage, EmailTemplateBlockKindDivider, EmailTemplateBlockKindSystemSection, EmailTemplateBlockKindProducts:
+	case EmailTemplateBlockKindHeading, EmailTemplateBlockKindParagraph, EmailTemplateBlockKindButton, EmailTemplateBlockKindImage, EmailTemplateBlockKindDivider, EmailTemplateBlockKindSystemSection, EmailTemplateBlockKindProducts, EmailTemplateBlockKindSocialLinks, EmailTemplateBlockKindImageText:
 		return true
 	}
 	return false

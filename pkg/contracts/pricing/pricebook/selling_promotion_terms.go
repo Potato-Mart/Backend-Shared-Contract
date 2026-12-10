@@ -1,6 +1,9 @@
 package pricebook
 
-import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
+import (
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pricing/pricebook/pricebook_enums"
+)
 
 // SellingPromotionTerms holds the customer-safe deal terms of a promotion on a
 // selling-price display. Every field is optional and omitted, not zeroed, when
@@ -55,4 +58,11 @@ type SellingPromotionTerms struct {
 	// present and this flag is absent, each product counts toward a threshold
 	// on its own.
 	TierMixAllowed bool `json:"tier_mix_allowed,omitempty"`
+	// GroupMode says how a quantity_discount deal counts units toward its
+	// required quantity: mixed pools every product the deal names (shelf
+	// labels say "mix any N"), same_product counts each product on its own
+	// ("buy N"). Absent means unknown, for example from a publisher that does
+	// not fill it yet; consumers treat absent as today's behaviour, which is
+	// mixed wording. Other deal kinds leave it absent.
+	GroupMode pricebook_enums.SellingPromotionGroupMode `json:"group_mode,omitempty"`
 }
