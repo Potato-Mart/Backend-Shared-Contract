@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.75.0` | 2026-12-10 | Minor |
 | `v53.74.0` | 2026-12-10 | Minor |
 | `v53.73.0` | 2026-12-10 | Minor |
 | `v53.72.0` | 2026-12-10 | Minor |
@@ -154,6 +155,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.75.0 (2026-12-10)
+
+Customer messages drafted from a campaign (Potato-Mart/Backend-Shared-Contract#209, Potato-Mart/Backend-Notification#151).
+
+- **Source campaign (Notification).** `message.CustomerMessage` and `message.CustomerMessageSummary` gain optional `source_campaign_code`: the Customers campaign code a message was drafted from when staff start an email from a campaign. It is omitted when empty and never changes who receives the message. The draft request body, its route and the list filter stay in Notification.
+
+The change is additive: stored messages keep their shape and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.74.0 (2026-12-10)
 

@@ -27,6 +27,10 @@ import (
 // afterwards as the time the send was scheduled for. SentAt is when the first
 // send run started. Delivery is present once a send run has started.
 //
+// SourceCampaignCode is the Customers campaign code the message was drafted
+// from, when staff started it from a campaign; it is empty otherwise and does
+// not change who receives the message.
+//
 // Revision increases on every saved change and guards concurrent edits.
 // AuditFields.UpdatedBy and CreatedBy are staff email addresses.
 type CustomerMessage struct {
@@ -43,6 +47,8 @@ type CustomerMessage struct {
 	SentAt         *time.Time                             `json:"sent_at,omitempty"`
 	Delivery       *CustomerMessageDeliverySummary        `json:"delivery,omitempty"`
 	Revision       int64                                  `json:"revision"`
+
+	SourceCampaignCode string `json:"source_campaign_code,omitempty"`
 
 	audit.AuditFields
 }
