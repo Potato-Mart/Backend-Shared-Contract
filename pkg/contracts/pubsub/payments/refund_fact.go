@@ -33,9 +33,9 @@ type RefundFact struct {
 	// MerchandiseNet and MerchandiseTax split the merchandise part of Amount
 	// into its value before GST and the GST in it; ShippingAmount is the
 	// delivery part, as charged (GST included). TaxEvidence says how the GST
-	// was found: RefundTaxEvidenceLineApportioned (from the refunded lines'
-	// frozen tax) or RefundTaxEvidenceUnapportioned (an amount-only refund
-	// with no line, so the split is not known and MerchandiseNet is absent).
+	// was found: "line_apportioned" (from the refunded lines' frozen tax) or
+	// "unapportioned" (an amount-only refund with no line, so the split is
+	// not known and MerchandiseNet is absent).
 	MerchandiseNet *money.Money `json:"merchandise_net,omitempty"`
 	MerchandiseTax *money.Money `json:"merchandise_tax,omitempty"`
 	ShippingAmount *money.Money `json:"shipping_amount,omitempty"`
@@ -49,9 +49,3 @@ type RefundFact struct {
 	Channel   string `json:"channel,omitempty"`
 	BuyerType string `json:"buyer_type,omitempty"`
 }
-
-// Refund tax evidence values for RefundFact.TaxEvidence.
-const (
-	RefundTaxEvidenceLineApportioned = "line_apportioned"
-	RefundTaxEvidenceUnapportioned   = "unapportioned"
-)

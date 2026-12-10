@@ -19,7 +19,7 @@ func TestRefundFactCarriesOptionalRevenueFields(t *testing.T) {
 	fact := event.RefundFact{
 		FactID: "refund_completed:r-1", RefundID: "r-1", OrderNumber: "SO-1", Status: "completed", Amount: *aud(1_210), FactOccurredAt: at,
 		ReasonCode: "damaged", MerchandiseNet: aud(1_000), MerchandiseTax: aud(100), ShippingAmount: aud(110),
-		TaxEvidence: event.RefundTaxEvidenceLineApportioned, GiftCardSale: true, Channel: "online", BuyerType: "retail",
+		TaxEvidence: "line_apportioned", GiftCardSale: true, Channel: "online", BuyerType: "retail",
 		Items: []analytics.RefundItemFact{{Amount: *aud(1_100), AmountExTax: aud(1_000), TaxAmount: aud(100)}},
 	}
 	payload, err := json.Marshal(fact)
