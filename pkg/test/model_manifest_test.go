@@ -448,6 +448,10 @@ var modelPackageManifest map[string]string
 // AudienceOrderMode only gains at_most and never, the event type enum only
 // gains analytics.message_delivery_fact and analytics.message_engagement_fact,
 // and the topic enum only gains notification-events.
+// V53.73 adds no exported type: OrderItemFact, OrderFact, RefundItemFact,
+// RefundFact and PaymentFact only gain optional revenue, refund-tax, reason
+// and failure-category fields, and the RefundTaxEvidence* values are untyped
+// constants.
 const exportedTypeManifestDigest = "2eb8c8fe635c400eb0f6bcafef641a653099c762e6cee41397e34aa9f9fa8214"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {

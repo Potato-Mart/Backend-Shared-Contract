@@ -35,4 +35,7 @@ type OrderFact struct {
 	// SubdivisionCode is the delivery address state or territory code (for
 	// example VIC), empty for pickup or when no delivery address is known.
 	SubdivisionCode string `json:"subdivision_code,omitempty"`
+	// ShippingAmount is the delivery fee charged, as charged (GST included:
+	// no delivery GST is computed). Omitted by producers that predate it.
+	ShippingAmount *money.Money `json:"shipping_amount,omitempty"`
 }
