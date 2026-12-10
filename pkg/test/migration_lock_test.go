@@ -69,14 +69,15 @@ func TestCatalogEventTopologyIsDeclared(t *testing.T) {
 		event_enums.EventTopicStorefrontEvents,
 		event_enums.EventTopicCatalogEvents,
 		event_enums.EventTopicSearchEvents,
+		event_enums.EventTopicNotificationEvents,
 	} {
 		if !topic.IsValid() {
 			t.Fatalf("canonical topic %q must validate", topic)
 		}
 		topics[topic.String()] = struct{}{}
 	}
-	if len(topics) != 10 {
-		t.Fatalf("canonical topic count = %d, want 10", len(topics))
+	if len(topics) != 11 {
+		t.Fatalf("canonical topic count = %d, want 11", len(topics))
 	}
 }
 

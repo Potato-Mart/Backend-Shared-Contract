@@ -65,18 +65,20 @@ var eventTypeVersionRegistry = map[EventType]string{
 
 	EventTypeMembershipTierChanged: "v1",
 
-	EventTypeCustomerStatusChanged:         "v1",
-	EventTypeWholesaleApplicationChanged:   "v1",
-	EventTypeWholesaleOrganisationChanged:  "v1",
-	EventTypePersonalisationConsentChanged: "v1",
-	EventTypeAnalyticsCouponFact:           "v1",
-	EventTypeAnalyticsStripeFeeFact:        "v1",
-	EventTypeAnalyticsRefundRequestFact:    "v1",
-	EventTypeAnalyticsPOSSessionFact:       "v1",
-	EventTypePurchaseOrderChanged:          "v1",
-	EventTypeSupplierChanged:               "v1",
-	EventTypeReplenishmentSettingChanged:   "v1",
-	EventTypeAnalyticsSearchFact:           "v1",
+	EventTypeCustomerStatusChanged:          "v1",
+	EventTypeWholesaleApplicationChanged:    "v1",
+	EventTypeWholesaleOrganisationChanged:   "v1",
+	EventTypePersonalisationConsentChanged:  "v1",
+	EventTypeAnalyticsCouponFact:            "v1",
+	EventTypeAnalyticsStripeFeeFact:         "v1",
+	EventTypeAnalyticsRefundRequestFact:     "v1",
+	EventTypeAnalyticsPOSSessionFact:        "v1",
+	EventTypePurchaseOrderChanged:           "v1",
+	EventTypeSupplierChanged:                "v1",
+	EventTypeReplenishmentSettingChanged:    "v1",
+	EventTypeAnalyticsSearchFact:            "v1",
+	EventTypeAnalyticsMessageDeliveryFact:   "v1",
+	EventTypeAnalyticsMessageEngagementFact: "v1",
 }
 
 func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T) {
@@ -137,21 +139,23 @@ func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T
 		EventTypeAnalyticsPickingFact:           "v1",
 		EventTypeMembershipTierChanged:          "v1",
 
-		EventTypeCustomerStatusChanged:         "v1",
-		EventTypeWholesaleApplicationChanged:   "v1",
-		EventTypeWholesaleOrganisationChanged:  "v1",
-		EventTypePersonalisationConsentChanged: "v1",
-		EventTypeAnalyticsCouponFact:           "v1",
-		EventTypeAnalyticsStripeFeeFact:        "v1",
-		EventTypeAnalyticsRefundRequestFact:    "v1",
-		EventTypeAnalyticsPOSSessionFact:       "v1",
-		EventTypePurchaseOrderChanged:          "v1",
-		EventTypeSupplierChanged:               "v1",
-		EventTypeReplenishmentSettingChanged:   "v1",
-		EventTypeAnalyticsSearchFact:           "v1",
+		EventTypeCustomerStatusChanged:          "v1",
+		EventTypeWholesaleApplicationChanged:    "v1",
+		EventTypeWholesaleOrganisationChanged:   "v1",
+		EventTypePersonalisationConsentChanged:  "v1",
+		EventTypeAnalyticsCouponFact:            "v1",
+		EventTypeAnalyticsStripeFeeFact:         "v1",
+		EventTypeAnalyticsRefundRequestFact:     "v1",
+		EventTypeAnalyticsPOSSessionFact:        "v1",
+		EventTypePurchaseOrderChanged:           "v1",
+		EventTypeSupplierChanged:                "v1",
+		EventTypeReplenishmentSettingChanged:    "v1",
+		EventTypeAnalyticsSearchFact:            "v1",
+		EventTypeAnalyticsMessageDeliveryFact:   "v1",
+		EventTypeAnalyticsMessageEngagementFact: "v1",
 	}
-	if len(expected) != 64 {
-		t.Fatalf("expected event registry test has %d entries, want 64", len(expected))
+	if len(expected) != 66 {
+		t.Fatalf("expected event registry test has %d entries, want 66", len(expected))
 	}
 	if len(eventTypeVersionRegistry) != len(expected) {
 		t.Fatalf("event registry has %d entries, want %d", len(eventTypeVersionRegistry), len(expected))

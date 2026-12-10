@@ -442,7 +442,13 @@ var modelPackageManifest map[string]string
 // EmailProductsSource leaf enum; PushNotification, EmailTemplateBlock and
 // EmailBlockStyle only gain optional fields and EmailTemplateBlockKind only
 // gains products.
-const exportedTypeManifestDigest = "56cfabbb5e1c48e86e41fa3a20460eb0714b28a50e9fb3add1495184efd8215f"
+// V53.72 adds the Notification-owned CustomerMessageAudienceGroup record and
+// the MessageDeliveryFact and MessageEngagementFact payloads;
+// CustomerMessageAudience only gains the optional groups and exclude lists,
+// AudienceOrderMode only gains at_most and never, the event type enum only
+// gains analytics.message_delivery_fact and analytics.message_engagement_fact,
+// and the topic enum only gains notification-events.
+const exportedTypeManifestDigest = "2eb8c8fe635c400eb0f6bcafef641a653099c762e6cee41397e34aa9f9fa8214"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

@@ -46,6 +46,8 @@ var documentedEventPayloads = []string{
 	"RefundRequestFact",
 	"POSSessionFact",
 	"SearchFact",
+	"MessageDeliveryFact",
+	"MessageEngagementFact",
 	"PurchaseOrderChangedEvent",
 	"SupplierChangedEvent",
 	"ReplenishmentSettingChangedEvent",

@@ -101,7 +101,17 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessageAudience{},
 			[]string{"gender", "include_unset_gender", "orders"},
+			[]string{"states", "groups", "exclude"},
+		},
+		{
+			message.CustomerMessageAudienceGroup{},
+			[]string{"gender", "include_unset_gender", "orders"},
 			[]string{"states"},
+		},
+		{
+			message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNever},
+			[]string{"mode"},
+			[]string{"min_count", "from", "to"},
 		},
 		{
 			message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNone},
@@ -153,5 +163,72 @@ func TestCustomerMessageHistoryEventJSON(t *testing.T) {
 	got, err := json.Marshal(event)
 	if err != nil || string(got) != want {
 		t.Fatalf("history JSON = %s, err=%v; want %s", got, err, want)
+	}
+}
+
+func TestCustomerMessageAudienceGroupsRoundTrip(t *testing.T) {
+	from := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	to := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	original := message.CustomerMessageAudience{
+		Gender: message_enums.AudienceGenderAny,
+		Orders: message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNone},
+		Groups: []message.CustomerMessageAudienceGroup{
+			{
+				States: []string{"NSW"},
+				Gender: message_enums.AudienceGenderFemale,
+				Orders: message.CustomerMessageOrderRule{
+					Mode: message_enums.AudienceOrderModeAtMost, MinCount: 1, From: &from, To: &to,
+				},
+			},
+			{
+				Gender:             message_enums.AudienceGenderMale,
+				IncludeUnsetGender: true,
+				Orders:             message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNone},
+			},
+		},
+		Exclude: []message.CustomerMessageAudienceGroup{{
+			Gender: message_enums.AudienceGenderAny,
+			Orders: message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNever, From: &from, To: &to},
+		}},
+	}
+	body, err := json.Marshal(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded message.CustomerMessageAudience
+	if err := json.Unmarshal(body, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, original) {
+		t.Fatalf("audience groups did not round-trip:\n got %+v\nwant %+v", decoded, original)
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"gender", "include_unset_gender", "orders", "groups", "exclude"} {
+		if _, present := fields[key]; !present {
+			t.Errorf("audience is missing %q in %s", key, body)
+		}
+	}
+	if _, present := fields["states"]; present {
+		t.Errorf("grouped audience must omit the empty flat states: %s", body)
+	}
+	var groups []map[string]json.RawMessage
+	if err := json.Unmarshal(fields["groups"], &groups); err != nil || len(groups) != 2 {
+		t.Fatalf("groups = %s, err=%v", fields["groups"], err)
+	}
+	for _, key := range []string{"states", "gender", "include_unset_gender", "orders"} {
+		if _, present := groups[0][key]; !present {
+			t.Errorf("group is missing %q in %s", key, fields["groups"])
+		}
+	}
+	var orders map[string]json.RawMessage
+	if err := json.Unmarshal(groups[0]["orders"], &orders); err != nil {
+		t.Fatal(err)
+	}
+	if string(orders["mode"]) != `"at_most"` || string(orders["min_count"]) != "1" {
+		t.Errorf("at_most order rule = %s", groups[0]["orders"])
 	}
 }

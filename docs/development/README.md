@@ -44,11 +44,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 30 | `SupplierChangedEvent` | `procurement.supplier_changed` | `stock-events` |
 | 31 | `ReplenishmentSettingChangedEvent` | `procurement.replenishment_setting_changed` | `stock-events` |
 | 32 | `OrderDeliveryChangedEvent` | `order.delivery_changed` | `order-events` |
+| 33 | `MessageDeliveryFact` | `analytics.message_delivery_fact` | `notification-events` |
+| 34 | `MessageEngagementFact` | `analytics.message_engagement_fact` | `notification-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.72.0` | 2026-12-10 | Minor |
 | `v53.71.0` | 2026-12-09 | Minor |
 | `v53.70.0` | 2026-12-09 | Minor |
 | `v53.69.0` | 2026-12-08 | Minor |
@@ -148,6 +151,17 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.72.0 (2026-12-10)
+
+Customer message audience groups and message delivery and engagement facts.
+
+- **Audience groups (Notification).** `message.CustomerMessageAudience` gains `groups` and `exclude`, each a list of the new `message.CustomerMessageAudienceGroup` (`states`, `gender`, `include_unset_gender`, `orders`, with the same meaning and JSON names as the audience's flat fields). A customer is included when they match any include group, where every rule inside one group must match, and a customer who matches any exclude group is left out: exclusion wins. An audience has at most 10 include and 10 exclude groups. When `groups` is empty the flat fields form the single include group, so saved audiences keep their meaning; when `groups` is set the flat fields hold their zero or `any` value and are ignored. Consent and contact filtering then apply as before. Notification enforces the limits and resolves the groups.
+- **Order modes (Notification).** `AudienceOrderMode` gains `at_most` (at most `min_count` orders in `[from, to)`, including none) and `never` (no orders in `[from, to)`, `min_count` empty).
+- **New topic.** `routing.EventTopicNotificationEvents` (`notification-events`): Notification publishes per-message delivery and engagement facts for Insights and the raw archive.
+- **Message facts (Notification).** New `analytics.message_delivery_fact` v1 (`MessageDeliveryFact`: `fact_id`, `country_code`, `message_code`, `run_id`, `recipient_key`, `channel` of `email` or `push`, `outcome` of `sent`, `failed`, `skipped`, `delivered`, `bounced`, `dropped` or `complained`, `reason`, `fact_occurred_at`) and `analytics.message_engagement_fact` v1 (`MessageEngagementFact`: `fact_id`, `country_code`, `message_code`, `run_id`, `recipient_key`, `channel`, `kind` of `open`, `click` or `unsubscribe`, `block_id`, `block_type`, `link_index`, `target_host`, `bot_suspected`, `user_agent_class`, `fact_occurred_at`), both on `notification-events`. `recipient_key` is an HMAC of Notification's recipient row id: pseudonymous, never a customer number, email address or user id. `bot_suspected` marks machine opens and clicks, such as mail privacy prefetch and link scanners, which consumers count separately. The same `fact_id` always carries the same content.
+
+The change is additive: every new field on an existing model is omitted when empty, existing audiences and events encode and decode unchanged, and no data migration is needed. Services that validate with `IsValid` reject the new event types, topic and order modes until they take this version, so Insights takes it before Notification publishes the new facts. Notification and Insights adopt this version; every other service may bump without code changes.
 
 ## v53.71.0 (2026-12-09)
 
