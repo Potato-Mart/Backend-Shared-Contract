@@ -7,6 +7,9 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/catalogue/classification/classification_enums"
 )
 
+// Rate is one shipping rate of a zone. Cost is the optional carrier cost of
+// the rate, excluding GST and in Price's currency; it is staff-only and is
+// omitted from every checkout, storefront and other public projection.
 type Rate struct {
 	ID            string                           `json:"id"`
 	ZoneID        string                           `json:"zone_id"`
@@ -17,6 +20,7 @@ type Rate struct {
 	StorageType   classification_enums.StorageType `json:"storage_type,omitempty"`
 	PackageLimits *PackageLimits                   `json:"package_limits,omitempty"`
 	IsActive      bool                             `json:"is_active"`
+	Cost          *RateCost                        `json:"cost,omitempty"`
 
 	audit.AuditFields
 }

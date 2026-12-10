@@ -11,4 +11,7 @@
 // and returns the message to draft.
 //
 // A sent message is read only. To change it, staff copy it into a new draft.
+//
+// EmailDesign is a reusable email layout staff start a new email message
+// from; it is never sent and is not a notification template.
 package message

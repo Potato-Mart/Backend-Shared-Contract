@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pricing/pricebook/pricebook_enums"
 )
 
 func TestSellingPromotionTermsOmitAbsentFields(t *testing.T) {
@@ -59,6 +60,7 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 				{MinimumBaseUnits: 6, TotalPrice: amount(4800)},
 			},
 			TierMixAllowed: true,
+			GroupMode:      pricebook_enums.SellingPromotionGroupModeSameProduct,
 		},
 	}
 	payload := assertSellingJSON(t, value, `{
@@ -84,7 +86,8 @@ func TestSellingPromotionTermsRoundTripEveryField(t *testing.T) {
 				{"minimum_base_units":3,"unit_price":{"amount_minor":900,"currency":"AUD"},"promotion_total_price":{"amount_minor":2700,"currency":"AUD"}},
 				{"minimum_base_units":6,"total_price":{"amount_minor":4800,"currency":"AUD"}}
 			],
-			"tier_mix_allowed":true
+			"tier_mix_allowed":true,
+			"group_mode":"same_product"
 		}
 	}`)
 	var decoded SellingPromotionDisplay
@@ -105,6 +108,7 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 		PromotionUnits: number(1), PromotionTotalPrice: amount,
 		Tiers:          []SellingPromotionTierTerms{{MinimumBaseUnits: 2, DiscountBasisPoints: number(1)}},
 		TierMixAllowed: true,
+		GroupMode:      pricebook_enums.SellingPromotionGroupModeMixed,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -113,8 +117,8 @@ func TestSellingPromotionTermsCarryNoExecutableRuleFields(t *testing.T) {
 	if err := json.Unmarshal(payload, &decoded); err != nil {
 		t.Fatal(err)
 	}
-	if len(decoded) != 16 {
-		t.Fatalf("terms expose %d fields, want the 16 reviewed ones: %s", len(decoded), payload)
+	if len(decoded) != 17 {
+		t.Fatalf("terms expose %d fields, want the 17 reviewed ones: %s", len(decoded), payload)
 	}
 	for _, forbidden := range []string{"rule_id", "rule_ids", "priority", "stacking", "stackable", "usage_count"} {
 		if _, found := decoded[forbidden]; found {
@@ -164,4 +168,22 @@ func TestSellingPromotionTermsCarryTierLadder(t *testing.T) {
 		`{"minimum_base_units":3,"discount_basis_points":1500,"promotion_total_price":{"amount_minor":2805,"currency":"AUD"}}]`
 	assertSellingJSON(t, ladder(true), prefix+tiers+`,"tier_mix_allowed":true}}`)
 	assertSellingJSON(t, ladder(false), prefix+tiers+`}}`)
+}
+
+// A quantity deal states how it groups units; a publisher that has not filled
+// the mode yet omits it, which consumers read as today's mixed wording.
+func TestSellingPromotionTermsCarryQuantityGroupMode(t *testing.T) {
+	units, tenPercent := int64(4), int64(1000)
+	deal := func(mode pricebook_enums.SellingPromotionGroupMode) SellingPromotionDisplay {
+		return SellingPromotionDisplay{Kind: "quantity_discount", Conditional: true, Terms: &SellingPromotionTerms{
+			DiscountBasisPoints: &tenPercent,
+			PromotionUnits:      &units,
+			GroupMode:           mode,
+		}}
+	}
+	const prefix = `{"kind":"quantity_discount","conditional":true,"applied_to_effective_price":false,"terms":{` +
+		`"discount_basis_points":1000,"promotion_units":4`
+	assertSellingJSON(t, deal(pricebook_enums.SellingPromotionGroupModeSameProduct), prefix+`,"group_mode":"same_product"}}`)
+	assertSellingJSON(t, deal(pricebook_enums.SellingPromotionGroupModeMixed), prefix+`,"group_mode":"mixed"}}`)
+	assertSellingJSON(t, deal(""), prefix+`}}`)
 }

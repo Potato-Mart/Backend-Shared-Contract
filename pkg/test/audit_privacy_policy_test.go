@@ -83,6 +83,7 @@ var v34TypePolicyRegistry = map[string]typePolicy{
 	"carrier booking time window":           {reflect.TypeOf(courier.CarrierBookingTimeWindow{}), false, false},
 	"carrier booking request summary entry": {reflect.TypeOf(courier.CarrierBookingRequestSummaryEntry{}), false, false},
 	"customer message":                      {reflect.TypeOf(notificationmessage.CustomerMessage{}), true, false},
+	"email design":                          {reflect.TypeOf(notificationmessage.EmailDesign{}), true, false},
 	"notification template":                 {reflect.TypeOf(notificationtemplate.NotificationTemplate{}), true, false},
 	"notification template binding":         {reflect.TypeOf(notificationtemplate.NotificationTemplateBinding{}), true, false},
 	"notification template version":         {reflect.TypeOf(notificationtemplate.NotificationTemplateVersion{}), false, false},

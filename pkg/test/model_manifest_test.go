@@ -459,7 +459,14 @@ var modelPackageManifest map[string]string
 // CustomerMergeService and CustomerMergeRefusalReason leaf enums and the
 // CustomerMergedEvent payload; RetailCustomer and RetailCustomerLifecycle only
 // gain optional fields and the event type enum only gains customer.merged.
-const exportedTypeManifestDigest = "e1e88ebb64087791c1d340227e6ea03cf6cd19c92e1805b008d6cfc6a4c11a7c"
+// V53.76 adds the Orders-owned RateCost, RateDeliveryCost and
+// RateTransferCost records, the Pricing-owned SellingPromotionGroupMode leaf
+// enum, the Notification-owned EmailSocialLink and EmailDesign records and
+// the EmailSocialPlatform, EmailImagePosition and EmailProductsLayout leaf
+// enums; Rate, SellingPromotionTerms, EmailTemplateBlock and
+// EmailProductsBlock only gain optional fields and EmailTemplateBlockKind
+// only gains social_links and image_text.
+const exportedTypeManifestDigest = "6e79d0a4efeee786f69111e5d124ac02fa67d9d4e316f238739c5974528fa4fb"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
