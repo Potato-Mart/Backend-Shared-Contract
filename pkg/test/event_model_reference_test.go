@@ -52,6 +52,7 @@ var documentedEventPayloads = []string{
 	"SupplierChangedEvent",
 	"ReplenishmentSettingChangedEvent",
 	"OrderDeliveryChangedEvent",
+	"CustomerMergedEvent",
 }
 
 var eventModelRow = regexp.MustCompile(

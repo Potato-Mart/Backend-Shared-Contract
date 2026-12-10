@@ -123,6 +123,9 @@ const (
 	// notification-events.
 	EventTypeAnalyticsMessageDeliveryFact   EventType = "analytics.message_delivery_fact"
 	EventTypeAnalyticsMessageEngagementFact EventType = "analytics.message_engagement_fact"
+	// EventTypeCustomerMerged is Customers' completed, irreversible retail
+	// customer merge on customer-events.
+	EventTypeCustomerMerged EventType = "customer.merged"
 )
 
 func (t EventType) IsValid() bool {
@@ -158,7 +161,8 @@ func (t EventType) IsValid() bool {
 		EventTypeAnalyticsRefundRequestFact, EventTypeAnalyticsPOSSessionFact,
 		EventTypePurchaseOrderChanged, EventTypeSupplierChanged,
 		EventTypeReplenishmentSettingChanged, EventTypeAnalyticsSearchFact,
-		EventTypeAnalyticsMessageDeliveryFact, EventTypeAnalyticsMessageEngagementFact:
+		EventTypeAnalyticsMessageDeliveryFact, EventTypeAnalyticsMessageEngagementFact,
+		EventTypeCustomerMerged:
 		return true
 	default:
 		return false

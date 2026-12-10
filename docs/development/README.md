@@ -46,11 +46,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 32 | `OrderDeliveryChangedEvent` | `order.delivery_changed` | `order-events` |
 | 33 | `MessageDeliveryFact` | `analytics.message_delivery_fact` | `notification-events` |
 | 34 | `MessageEngagementFact` | `analytics.message_engagement_fact` | `notification-events` |
+| 35 | `CustomerMergedEvent` | `customer.merged` | `customer-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.74.0` | 2026-12-10 | Minor |
 | `v53.73.0` | 2026-12-10 | Minor |
 | `v53.72.0` | 2026-12-10 | Minor |
 | `v53.71.0` | 2026-12-09 | Minor |
@@ -152,6 +154,18 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.74.0 (2026-12-10)
+
+Staff contact verification and retail customer merge (Potato-Mart/Backend-Customers#248, Potato-Mart/Backend-Customers#247).
+
+- **Staff verification (Customers).** `retail.RetailCustomer` gains optional `staff_verification` (`RetailCustomerStaffVerification`), with `email` and `phone` each a `RetailCustomerContactVerification`: `value` (the exact email or phone confirmed), `verified_at`, `verified_by` (staff user ID), `verified_by_email`, `reason` (at most 500 characters) and `request_id`, all omitted when empty. It is for customers without an Identity sign-in; Customers clears an entry when that contact changes. At claim time Customers passes the confirmed value and time to Identity in its own claim calls, and Identity marks its user verified only when the claimed contact equals `value`.
+- **Merge records (Customers).** `retail.CustomerMergeOperation` records folding a source customer into a target: `id`, `source_customer_number`, `target_customer_number`, optional `target_account_id` and `target_user_id`, `status` (`CustomerMergeStatus`: `pending`, `fenced`, `applying`, `completed`, `failed`), `receipts` (one `CustomerMergePeerReceipt` per service), `actor`, `reason`, `request_id`, `failure_reason`, `created_at`, `updated_at` and `completed_at`. A completed merge is irreversible.
+- **Preview.** `retail.CustomerMergePreview` carries `can_merge`, `refusals` (`CustomerMergeRefusal`: `service`, `reason`, `detail`), `services` (each a `CustomerMergePeerPreview` with `refusals`, `counts` and `conflicts`), `conflicts` (`CustomerMergeConflict`) and `previewed_at`. `CustomerMergeRefusalReason` is the stable snake_case refusal code; only the target may hold an Identity sign-in.
+- **Peers (Orders, Pricing, Payments).** `retail.CustomerMergeSubject` (`merge_operation_id`, source and target customer numbers, `target_account_id`, `target_user_id`, `actor`) is what each peer previews or applies; `CustomerMergePeerReceipt` (`service`, `merge_operation_id`, `status` of `pending`, `applied` or `failed`, `applied_at`, `counts`, `error_reason`) is its outcome. Each peer applies once per `merge_operation_id`. `CustomerMergeService` names `customers`, `orders`, `pricing` and `payments`. Routes, request bodies and service scopes stay in each service.
+- **Lifecycle and event.** `retail.RetailCustomerLifecycle` gains optional `merged_into` (the target customer number) and `merged_at`; a merged source is `CLOSED` with `closed_reason` `merged`. Customers publishes `customers.CustomerMergedEvent` (`merge_operation_id`, `source_customer_number`, `target_customer_number`, `occurred_at`) as `customer.merged` v1 on `customer-events`.
+
+The change is additive: every new member on existing records is omitted when empty, so stored customers keep their shape and no data migration is needed. Customers, Orders, Pricing, Payments and Identity adopt this version; every other service may bump without code changes.
 
 ## v53.73.0 (2026-12-10)
 
