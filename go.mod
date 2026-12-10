@@ -1,4 +1,4 @@
-// contract-release: v53.74.0
+// contract-release: v53.75.0
 module github.com/Potato-Mart/Backend-Shared-Contract/v53
 
 go 1.26.7

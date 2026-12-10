@@ -23,4 +23,6 @@ type CustomerMessageSummary struct {
 	SentAt         *time.Time                             `json:"sent_at,omitempty"`
 	ScheduledAt    *time.Time                             `json:"scheduled_at,omitempty"`
 	Revision       int64                                  `json:"revision"`
+
+	SourceCampaignCode string `json:"source_campaign_code,omitempty"`
 }

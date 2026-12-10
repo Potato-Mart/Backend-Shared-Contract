@@ -91,12 +91,12 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessage{},
 			[]string{"code", "country_code", "title", "channel", "audience", "content", "status", "recipient_count", "revision", "created_at", "updated_at"},
-			[]string{"topic_code", "scheduled_at", "sent_at", "delivery"},
+			[]string{"topic_code", "scheduled_at", "sent_at", "delivery", "source_campaign_code"},
 		},
 		{
 			message.CustomerMessageSummary{},
 			[]string{"code", "country_code", "title", "channel", "status", "recipient_count", "updated_at", "revision"},
-			[]string{"updated_by", "sent_at", "scheduled_at"},
+			[]string{"updated_by", "sent_at", "scheduled_at", "source_campaign_code"},
 		},
 		{
 			message.CustomerMessageAudience{},
