@@ -4,21 +4,24 @@ package routing
 // aggregate-family scoped; storefront-events carries customer-safe
 // invalidation facts and Pricing's membership tier changes, which name the
 // customer but no spend or contact data. search-events carries Supply's
-// first-party storefront search facts for Insights. Every subscriber owns its
-// own subscription and DLQ.
+// first-party storefront search facts for Insights. notification-events
+// carries Notification's per-message delivery and engagement facts for
+// Insights and the raw archive. Every subscriber owns its own subscription and
+// DLQ.
 type EventTopic string
 
 const (
-	EventTopicOrderEvents      EventTopic = "order-events"
-	EventTopicPaymentEvents    EventTopic = "payment-events"
-	EventTopicRefundEvents     EventTopic = "refund-events"
-	EventTopicStockEvents      EventTopic = "stock-events"
-	EventTopicFulfilmentEvents EventTopic = "fulfilment-events"
-	EventTopicCustomerEvents   EventTopic = "customer-events"
-	EventTopicProductStats     EventTopic = "product-stats"
-	EventTopicStorefrontEvents EventTopic = "storefront-events"
-	EventTopicCatalogEvents    EventTopic = "catalog-events"
-	EventTopicSearchEvents     EventTopic = "search-events"
+	EventTopicOrderEvents        EventTopic = "order-events"
+	EventTopicPaymentEvents      EventTopic = "payment-events"
+	EventTopicRefundEvents       EventTopic = "refund-events"
+	EventTopicStockEvents        EventTopic = "stock-events"
+	EventTopicFulfilmentEvents   EventTopic = "fulfilment-events"
+	EventTopicCustomerEvents     EventTopic = "customer-events"
+	EventTopicProductStats       EventTopic = "product-stats"
+	EventTopicStorefrontEvents   EventTopic = "storefront-events"
+	EventTopicCatalogEvents      EventTopic = "catalog-events"
+	EventTopicSearchEvents       EventTopic = "search-events"
+	EventTopicNotificationEvents EventTopic = "notification-events"
 )
 
 func (t EventTopic) IsValid() bool {
@@ -26,7 +29,7 @@ func (t EventTopic) IsValid() bool {
 	case EventTopicOrderEvents, EventTopicPaymentEvents, EventTopicRefundEvents,
 		EventTopicStockEvents, EventTopicFulfilmentEvents, EventTopicCustomerEvents,
 		EventTopicProductStats, EventTopicStorefrontEvents, EventTopicCatalogEvents,
-		EventTopicSearchEvents:
+		EventTopicSearchEvents, EventTopicNotificationEvents:
 		return true
 	default:
 		return false

@@ -33,6 +33,8 @@ func TestNotificationCustomerMessageEnumWireValues(t *testing.T) {
 		{"AudienceGenderNonBinary", message_enums.AudienceGenderNonBinary, "non_binary"},
 		{"AudienceOrderModeNone", message_enums.AudienceOrderModeNone, "none"},
 		{"AudienceOrderModeCount", message_enums.AudienceOrderModeCount, "count"},
+		{"AudienceOrderModeAtMost", message_enums.AudienceOrderModeAtMost, "at_most"},
+		{"AudienceOrderModeNever", message_enums.AudienceOrderModeNever, "never"},
 		{"CustomerMessageEventTypeCreated", message_enums.CustomerMessageEventTypeCreated, "created"},
 		{"CustomerMessageEventTypeEdited", message_enums.CustomerMessageEventTypeEdited, "edited"},
 		{"CustomerMessageEventTypeScheduled", message_enums.CustomerMessageEventTypeScheduled, "scheduled"},

@@ -117,6 +117,12 @@ const (
 	// EventTypeAnalyticsSearchFact is Supply's immutable storefront search
 	// fact on search-events.
 	EventTypeAnalyticsSearchFact EventType = "analytics.search_fact"
+	// EventTypeAnalyticsMessageDeliveryFact and
+	// EventTypeAnalyticsMessageEngagementFact are Notification's immutable
+	// per-recipient customer message delivery and engagement facts on
+	// notification-events.
+	EventTypeAnalyticsMessageDeliveryFact   EventType = "analytics.message_delivery_fact"
+	EventTypeAnalyticsMessageEngagementFact EventType = "analytics.message_engagement_fact"
 )
 
 func (t EventType) IsValid() bool {
@@ -151,7 +157,8 @@ func (t EventType) IsValid() bool {
 		EventTypeAnalyticsCouponFact, EventTypeAnalyticsStripeFeeFact,
 		EventTypeAnalyticsRefundRequestFact, EventTypeAnalyticsPOSSessionFact,
 		EventTypePurchaseOrderChanged, EventTypeSupplierChanged,
-		EventTypeReplenishmentSettingChanged, EventTypeAnalyticsSearchFact:
+		EventTypeReplenishmentSettingChanged, EventTypeAnalyticsSearchFact,
+		EventTypeAnalyticsMessageDeliveryFact, EventTypeAnalyticsMessageEngagementFact:
 		return true
 	default:
 		return false
