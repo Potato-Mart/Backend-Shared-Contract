@@ -10,7 +10,9 @@ import (
 // Label is the visible text, at most 80 characters, and the only field that
 // is translated; it carries no [words]{n} markers. Target is where a link or
 // button item goes; a text item has none. BackgroundColor (#RRGGBB) fills a
-// button item and applies to button items only.
+// button item and applies to button items only. NewLine starts a new line of
+// the header bar with this item, in every language; it changes nothing on the
+// first item.
 type EmailHeaderItem struct {
 	ID              string                             `json:"id"`
 	Kind            template_enums.EmailHeaderItemKind `json:"kind"`
@@ -18,4 +20,5 @@ type EmailHeaderItem struct {
 	Target          *link.LinkTarget                   `json:"target,omitempty"`
 	Style           *EmailTextStyle                    `json:"style,omitempty"`
 	BackgroundColor string                             `json:"background_color,omitempty"`
+	NewLine         bool                               `json:"new_line,omitempty"`
 }
