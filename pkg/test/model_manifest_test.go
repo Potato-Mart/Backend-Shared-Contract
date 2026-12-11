@@ -472,7 +472,10 @@ var modelPackageManifest map[string]string
 // EmailTemplateBlock, EmailBlockStyle and EmailProductsBlock only gain optional
 // fields, EmailTemplateBlockKind only gains header_bar and EmailSocialPlatform
 // only gains xiaohongshu and threads.
-const exportedTypeManifestDigest = "569fa642d67259b802459127d8f0df67a6cabae2af43f4e83d45ab7e73c99a37"
+// V53.79 adds the Notification-owned AudienceCustomerGroup leaf enum;
+// CustomerMessageAudience and CustomerMessageAudienceGroup only gain the
+// optional customer_groups list.
+const exportedTypeManifestDigest = "d45eeb26b402dbd3cc5f4075668b9cc164825514edc78c0f9d17ab2d8c469186"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
