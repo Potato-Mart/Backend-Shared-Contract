@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.79.0` | 2026-12-11 | Minor |
 | `v53.78.0` | 2026-12-11 | Minor |
 | `v53.77.0` | 2026-12-11 | Minor |
 | `v53.76.0` | 2026-12-10 | Minor |
@@ -158,6 +159,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.79.0 (2026-12-11)
+
+Customer groups in customer message audiences.
+
+- **Customer groups (Notification).** New leaf enum `message_enums.AudienceCustomerGroup`: `new`, `regular`, `loyal`, `slipping`, `lost`. `message.CustomerMessageAudience` and `message.CustomerMessageAudienceGroup` gain optional `customer_groups`, a list of them. Empty means every customer; otherwise the customer must be in one of the listed groups, on top of the group's other rules. When `groups` is set, the audience's flat `customer_groups` must be empty, like its other flat fields. Insights decides which group a customer is in from their orders: a customer with a counted order is in exactly one group, and a customer with none is in no group, so any `customer_groups` rule leaves them out. Notification validates the rule and asks Insights when it resolves the audience.
+
+The change is additive: `customer_groups` is omitted when empty, saved audiences keep their exact JSON and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.78.0 (2026-12-11)
 

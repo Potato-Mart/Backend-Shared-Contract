@@ -101,12 +101,12 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessageAudience{},
 			[]string{"gender", "include_unset_gender", "orders"},
-			[]string{"states", "groups", "exclude"},
+			[]string{"states", "customer_groups", "groups", "exclude"},
 		},
 		{
 			message.CustomerMessageAudienceGroup{},
 			[]string{"gender", "include_unset_gender", "orders"},
-			[]string{"states"},
+			[]string{"states", "customer_groups"},
 		},
 		{
 			message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNever},
@@ -230,5 +230,52 @@ func TestCustomerMessageAudienceGroupsRoundTrip(t *testing.T) {
 	}
 	if string(orders["mode"]) != `"at_most"` || string(orders["min_count"]) != "1" {
 		t.Errorf("at_most order rule = %s", groups[0]["orders"])
+	}
+}
+
+// Audiences saved before v53.79.0 name no customer groups and must keep their
+// exact bytes.
+func TestCustomerMessageAudienceWithoutCustomerGroupsKeepsItsJSON(t *testing.T) {
+	for name, raw := range map[string]string{
+		"flat":            `{"states":["NSW","VIC"],"gender":"female","include_unset_gender":true,"orders":{"mode":"count","min_count":2,"from":"2026-06-01T00:00:00Z","to":"2026-12-01T00:00:00Z"}}`,
+		"everyone":        `{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"}}`,
+		"groups, exclude": `{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"groups":[{"states":["NSW"],"gender":"female","include_unset_gender":false,"orders":{"mode":"none"}}],"exclude":[{"gender":"any","include_unset_gender":false,"orders":{"mode":"never","from":"2026-06-01T00:00:00Z","to":"2026-12-01T00:00:00Z"}}]}`,
+	} {
+		var audience message.CustomerMessageAudience
+		if err := json.Unmarshal([]byte(raw), &audience); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		got, err := json.Marshal(audience)
+		if err != nil || string(got) != raw {
+			t.Errorf("%s: JSON = %s, err=%v; want %s", name, got, err, raw)
+		}
+	}
+	// An empty list is written like no list.
+	for _, value := range []any{
+		message.CustomerMessageAudience{CustomerGroups: []message_enums.AudienceCustomerGroup{}},
+		message.CustomerMessageAudienceGroup{CustomerGroups: []message_enums.AudienceCustomerGroup{}},
+	} {
+		want := `{"gender":"","include_unset_gender":false,"orders":{"mode":""}}`
+		got, err := json.Marshal(value)
+		if err != nil || string(got) != want {
+			t.Errorf("%T JSON = %s, err=%v; want %s", value, got, err, want)
+		}
+	}
+}
+
+func TestCustomerMessageAudienceCustomerGroupsRoundTrip(t *testing.T) {
+	raw := `{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_groups":["loyal","slipping"],"groups":[{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_groups":["new"]}],"exclude":[{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_groups":["lost","regular"]}]}`
+	var audience message.CustomerMessageAudience
+	if err := json.Unmarshal([]byte(raw), &audience); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(audience.CustomerGroups, []message_enums.AudienceCustomerGroup{message_enums.AudienceCustomerGroupLoyal, message_enums.AudienceCustomerGroupSlipping}) ||
+		!reflect.DeepEqual(audience.Groups[0].CustomerGroups, []message_enums.AudienceCustomerGroup{message_enums.AudienceCustomerGroupNew}) ||
+		!reflect.DeepEqual(audience.Exclude[0].CustomerGroups, []message_enums.AudienceCustomerGroup{message_enums.AudienceCustomerGroupLost, message_enums.AudienceCustomerGroupRegular}) {
+		t.Fatalf("customer groups did not decode: %+v", audience)
+	}
+	got, err := json.Marshal(audience)
+	if err != nil || string(got) != raw {
+		t.Fatalf("JSON = %s, err=%v; want %s", got, err, raw)
 	}
 }
