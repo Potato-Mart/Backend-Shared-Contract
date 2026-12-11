@@ -1,8 +1,7 @@
 package template_enums
 
 // EmailImagePosition places the image of an image_text email block beside its
-// text. An absent value means left. Narrow screens stack the image above the
-// text whatever the position.
+// text. An absent value means left. Both stay side by side on narrow screens.
 type EmailImagePosition string
 
 const (

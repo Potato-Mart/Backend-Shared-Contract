@@ -11,19 +11,24 @@ import (
 // Text and exactly one of ActionURL or Target; image: Media, AltText (explicit
 // empty alt is decorative) and optional Target, which makes the image a link;
 // divider: no payload; system_section: SectionCode only; products: Products
-// only; social_links: SocialLinks only; image_text: see below. Style is an
-// optional presentation value for editable blocks;
+// only; social_links: SocialLinks only; image_text: see below; header_bar:
+// Header only. Style is an optional presentation value for editable blocks;
 // protected system sections use server-owned style. Notification rejects
 // irrelevant fields and preserves nontext values across translations.
 // SectionCode is an open owner-managed identifier with no runtime payload;
 // Notification owns required placement/count and protected rendering.
 //
-// Paragraph links: Text may mark linked words as [words]{n}, where n is an
-// integer from 1 to 20 that names the entry in Links with the same ID. Every
-// marker ID has exactly one link, every link is used by at least one marker,
-// and markers do not nest or contain another marker's brackets. Translations
-// translate the words inside the brackets and keep every marker ID; Links
-// (and every other nontext value) are identical in every language variant.
+// Word markers: Text may mark words as [words]{n}, where n is an integer from
+// 1 to 60 that names the entry with the same ID in Links (where the words
+// go), in TextMarks (how they look), or in both. Every marker ID has at least
+// one of the two, every entry is used by at least one marker, and markers do
+// not nest or contain another marker's brackets: bold words inside a link are
+// separate markers side by side, each with its own ID and its own copy of the
+// target. Links apply to paragraph and image_text text; TextMarks apply to
+// the Text of heading, paragraph, button and image_text blocks. Translations
+// translate the words inside the brackets and keep every marker ID; Links,
+// TextMarks (and every other nontext value) are identical in every language
+// variant.
 //
 // Authored customer messages link with Target. Templates keep ActionURL on
 // buttons, and ActionURL keeps its existing meaning.
@@ -37,9 +42,13 @@ import (
 // text, which may carry Links markers as on a paragraph. An optional button
 // is ButtonText with Target (ButtonText requires Target); a Target also
 // makes the image a link. ImagePosition is left (also when absent) or right;
-// narrow screens stack the image above the text. Heading, Text, ButtonText
-// and AltText are translatable; Media, Target, Links and ImagePosition are
+// both stay side by side on narrow screens. Heading, Text, ButtonText and
+// AltText are translatable; Media, Target, Links and ImagePosition are
 // identical in every language variant.
+//
+// header_bar: Header is a row of text, links and buttons. Each item's Label
+// is translatable; everything else in Header is identical in every language
+// variant.
 type EmailTemplateBlock struct {
 	ID          string                                `json:"id"`
 	Kind        template_enums.EmailTemplateBlockKind `json:"kind"`
@@ -58,4 +67,7 @@ type EmailTemplateBlock struct {
 	Heading       *string                           `json:"heading,omitempty"`
 	ButtonText    *string                           `json:"button_text,omitempty"`
 	ImagePosition template_enums.EmailImagePosition `json:"image_position,omitempty"`
+
+	TextMarks []EmailTextMark `json:"text_marks,omitempty"`
+	Header    *EmailHeaderBar `json:"header,omitempty"`
 }

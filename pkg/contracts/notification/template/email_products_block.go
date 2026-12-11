@@ -24,6 +24,8 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notific
 // recipient's market) is left out. Each card links to its product. The block
 // has no translatable text: product names come from the catalogue in the
 // recipient's language, and the payload is identical in every variant.
+//
+// Styles optionally sets the text style of each part of the cards.
 type EmailProductsBlock struct {
 	Source        template_enums.EmailProductsSource `json:"source"`
 	SKUCodes      []string                           `json:"sku_codes,omitempty"`
@@ -33,4 +35,5 @@ type EmailProductsBlock struct {
 	Limit         int                                `json:"limit,omitempty"`
 	ShowPrice     bool                               `json:"show_price"`
 	Layout        template_enums.EmailProductsLayout `json:"layout,omitempty"`
+	Styles        *EmailProductsStyles               `json:"styles,omitempty"`
 }

@@ -466,7 +466,13 @@ var modelPackageManifest map[string]string
 // enums; Rate, SellingPromotionTerms, EmailTemplateBlock and
 // EmailProductsBlock only gain optional fields and EmailTemplateBlockKind
 // only gains social_links and image_text.
-const exportedTypeManifestDigest = "6e79d0a4efeee786f69111e5d124ac02fa67d9d4e316f238739c5974528fa4fb"
+// V53.77 adds the Notification-owned EmailTextStyle, EmailTextMark,
+// EmailProductsStyles, EmailHeaderBar and EmailHeaderItem records and the
+// EmailTextFont, EmailTextWeight and EmailHeaderItemKind leaf enums;
+// EmailTemplateBlock, EmailBlockStyle and EmailProductsBlock only gain optional
+// fields, EmailTemplateBlockKind only gains header_bar and EmailSocialPlatform
+// only gains xiaohongshu and threads.
+const exportedTypeManifestDigest = "569fa642d67259b802459127d8f0df67a6cabae2af43f4e83d45ab7e73c99a37"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
