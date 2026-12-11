@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.78.0` | 2026-12-11 | Minor |
 | `v53.77.0` | 2026-12-11 | Minor |
 | `v53.76.0` | 2026-12-10 | Minor |
 | `v53.75.0` | 2026-12-10 | Minor |
@@ -157,6 +158,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.78.0 (2026-12-11)
+
+Header bars on more than one line (Potato-Mart/Backend-Shared-Contract#214).
+
+- **Header bar (Notification).** `template.EmailHeaderItem` gains optional `new_line`: the item starts a new line of its header bar. It is layout, shared by every language, and has no effect on the first item.
+
+The change is additive: `new_line` is omitted when false, stored documents keep their exact JSON and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.77.0 (2026-12-11)
 

@@ -12,7 +12,7 @@ import (
 // Wire shape only: Notification owns the colour, size, marker and label rules.
 func TestEmailTextStylesAndHeaderBarRoundTrip(t *testing.T) {
 	raw := []byte(`[` +
-		`{"id":"top","kind":"header_bar","style":{"alignment":"center","text":{"font_size":14},"section_color":"#F4EFE6"},"header":{"items":[{"id":"brand","kind":"text","label":"Potato Mart"},{"id":"shop","kind":"link","label":"Shop","target":{"kind":"page","page_code":"home"},"style":{"underline":false}},{"id":"deals","kind":"button","label":"Deals","target":{"kind":"campaign","ref":"summer"},"background_color":"#17603A"}],"gap":0}},` +
+		`{"id":"top","kind":"header_bar","style":{"alignment":"center","text":{"font_size":14},"section_color":"#F4EFE6"},"header":{"items":[{"id":"brand","kind":"text","label":"Potato Mart"},{"id":"shop","kind":"link","label":"Shop","target":{"kind":"page","page_code":"home"},"style":{"underline":false}},{"id":"deals","kind":"button","label":"Deals","target":{"kind":"campaign","ref":"summer"},"background_color":"#17603A","new_line":true}],"gap":0}},` +
 		`{"id":"title","kind":"heading","text":"Big [sale]{1}","level":1,"style":{"text":{"font_family":"georgia","font_size":32,"weight":"thin","italic":true,"underline":false,"color":"#112233","highlight":"#FFEE00"}},"text_marks":[{"id":1,"style":{"weight":"bold","italic":false}}]},` +
 		`{"id":"copy","kind":"paragraph","text":"See [our]{1}[ deals]{2}.","links":[{"id":1,"target":{"kind":"campaign","ref":"summer"}},{"id":2,"target":{"kind":"campaign","ref":"summer"}}],"text_marks":[{"id":2,"style":{"weight":"bold"}}]},` +
 		`{"id":"picks","kind":"products","products":{"source":"skus","sku_codes":["SKU-1"],"columns":2,"show_price":true,"styles":{"brand":{"color":"#445566"},"name":{"weight":"regular"},"price":{"font_size":18},"link":{"color":"#AA0000"}}}}` +
@@ -33,7 +33,8 @@ func TestEmailTextStylesAndHeaderBarRoundTrip(t *testing.T) {
 	if items := header.Header.Items; items[0].Kind != template_enums.EmailHeaderItemKindText || items[0].Target != nil ||
 		items[1].Kind != template_enums.EmailHeaderItemKindLink || items[1].Target == nil || items[1].Target.PageCode != link_enums.LinkPageCodeHome ||
 		items[1].Style == nil || items[1].Style.Underline == nil || *items[1].Style.Underline ||
-		items[2].Kind != template_enums.EmailHeaderItemKindButton || items[2].BackgroundColor != "#17603A" {
+		items[2].Kind != template_enums.EmailHeaderItemKindButton || items[2].BackgroundColor != "#17603A" ||
+		items[0].NewLine || items[1].NewLine || !items[2].NewLine {
 		t.Fatal("header bar items changed")
 	}
 	if style := heading.Style.Text; style == nil || style.FontFamily != template_enums.EmailTextFontGeorgia || style.FontSize != 32 ||
