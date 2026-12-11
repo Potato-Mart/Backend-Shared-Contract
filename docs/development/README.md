@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.77.0` | 2026-12-11 | Minor |
 | `v53.76.0` | 2026-12-10 | Minor |
 | `v53.75.0` | 2026-12-10 | Minor |
 | `v53.74.0` | 2026-12-10 | Minor |
@@ -156,6 +157,18 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.77.0 (2026-12-11)
+
+Text styles, section colours, header bars and more social icons in customer emails.
+
+- **Text styles (Notification).** New `template.EmailTextStyle`: optional `font_family` (new leaf enum `template_enums.EmailTextFont`: `arial`, `georgia`, `verdana`, `trebuchet`, `courier`), `font_size` (10 to 48 pixels), `weight` (new leaf enum `template_enums.EmailTextWeight`: `thin`, `regular`, `bold`), `italic`, `underline`, `color` and `highlight` (both `#RRGGBB`). `italic` and `underline` distinguish absent from `false`, so a word can switch off what its block switches on. `template.EmailBlockStyle` gains optional `text` (the style of the whole block's text) and `section_color` (`#RRGGBB` background behind the block, any editable block kind).
+- **Styled words (Notification).** `template.EmailTemplateBlock` gains optional `text_marks` (`template.EmailTextMark`: `id`, `style`). A `[words]{n}` marker now names an entry in `links`, in `text_marks`, or in both, and ids run from 1 to 60 (was 1 to 20). `text_marks` applies to the text of heading, paragraph, button and image_text blocks; `links` still applies to paragraph and image_text text only.
+- **Product card styles (Notification).** `template.EmailProductsBlock` gains optional `styles` (`template.EmailProductsStyles`: `brand`, `name`, `price`, `link`).
+- **Header bar (Notification).** `template_enums.EmailTemplateBlockKind` gains `header_bar`, and `template.EmailTemplateBlock` gains optional `header` (`template.EmailHeaderBar`: up to 8 `items` and an optional `gap` of 0 to 64 pixels, absent meaning 24). Each `template.EmailHeaderItem` has an `id`, a `kind` (new leaf enum `template_enums.EmailHeaderItemKind`: `text`, `link`, `button`), a `label` (the only translated field), and optional `target`, `style` and `background_color` (buttons only).
+- **Social icons (Notification).** `template_enums.EmailSocialPlatform` gains `xiaohongshu` and `threads`.
+
+The change is additive: every new field is omitted when empty, documents that use none of them keep their exact JSON and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.76.0 (2026-12-10)
 

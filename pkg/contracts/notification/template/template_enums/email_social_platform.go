@@ -5,18 +5,20 @@ package template_enums
 type EmailSocialPlatform string
 
 const (
-	EmailSocialPlatformFacebook  EmailSocialPlatform = "facebook"
-	EmailSocialPlatformInstagram EmailSocialPlatform = "instagram"
-	EmailSocialPlatformTikTok    EmailSocialPlatform = "tiktok"
-	EmailSocialPlatformYouTube   EmailSocialPlatform = "youtube"
-	EmailSocialPlatformX         EmailSocialPlatform = "x"
-	EmailSocialPlatformLinkedIn  EmailSocialPlatform = "linkedin"
+	EmailSocialPlatformFacebook    EmailSocialPlatform = "facebook"
+	EmailSocialPlatformInstagram   EmailSocialPlatform = "instagram"
+	EmailSocialPlatformTikTok      EmailSocialPlatform = "tiktok"
+	EmailSocialPlatformYouTube     EmailSocialPlatform = "youtube"
+	EmailSocialPlatformX           EmailSocialPlatform = "x"
+	EmailSocialPlatformLinkedIn    EmailSocialPlatform = "linkedin"
+	EmailSocialPlatformXiaohongshu EmailSocialPlatform = "xiaohongshu"
+	EmailSocialPlatformThreads     EmailSocialPlatform = "threads"
 )
 
 // IsValid reports whether the value is a supported EmailSocialPlatform.
 func (v EmailSocialPlatform) IsValid() bool {
 	switch v {
-	case EmailSocialPlatformFacebook, EmailSocialPlatformInstagram, EmailSocialPlatformTikTok, EmailSocialPlatformYouTube, EmailSocialPlatformX, EmailSocialPlatformLinkedIn:
+	case EmailSocialPlatformFacebook, EmailSocialPlatformInstagram, EmailSocialPlatformTikTok, EmailSocialPlatformYouTube, EmailSocialPlatformX, EmailSocialPlatformLinkedIn, EmailSocialPlatformXiaohongshu, EmailSocialPlatformThreads:
 		return true
 	}
 	return false
