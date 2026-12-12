@@ -1,7 +1,8 @@
-// Package message defines staff-authored customer messages: one push or email
-// sent to customers chosen by saved audience rules, with its delivery summary
-// and history. Notification owns their routes, request bodies, validation,
-// audience resolution, scheduling, sending, storage and authorization.
+// Package message defines staff-authored customer messages: one push, email or
+// SMS sent to customers chosen by saved audience rules, with its delivery
+// summary and history. Notification owns their routes, request bodies,
+// validation, audience resolution, scheduling, sending, storage and
+// authorization.
 //
 // Request bodies are Notification DTOs, not contract types. The values they
 // carry use this package's vocabulary: a resend names a

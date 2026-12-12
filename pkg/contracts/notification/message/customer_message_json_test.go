@@ -101,12 +101,12 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessageAudience{},
 			[]string{"gender", "include_unset_gender", "orders"},
-			[]string{"states", "customer_groups", "groups", "exclude"},
+			[]string{"states", "customer_groups", "customer_list_id", "groups", "exclude"},
 		},
 		{
 			message.CustomerMessageAudienceGroup{},
 			[]string{"gender", "include_unset_gender", "orders"},
-			[]string{"states", "customer_groups"},
+			[]string{"states", "customer_groups", "customer_list_id"},
 		},
 		{
 			message.CustomerMessageOrderRule{Mode: message_enums.AudienceOrderModeNever},
@@ -277,5 +277,33 @@ func TestCustomerMessageAudienceCustomerGroupsRoundTrip(t *testing.T) {
 	got, err := json.Marshal(audience)
 	if err != nil || string(got) != raw {
 		t.Fatalf("JSON = %s, err=%v; want %s", got, err, raw)
+	}
+}
+
+// v53.80.0: an audience may name a stored customer list, flat or in a group.
+// Audiences without one keep their exact JSON (covered above).
+func TestCustomerMessageAudienceCustomerListRoundTrip(t *testing.T) {
+	raw := `{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_list_id":"cl-0123456789abcdef","exclude":[{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_list_id":"cl-fedcba9876543210"}]}`
+	var audience message.CustomerMessageAudience
+	if err := json.Unmarshal([]byte(raw), &audience); err != nil {
+		t.Fatal(err)
+	}
+	if audience.CustomerListID != "cl-0123456789abcdef" || audience.Exclude[0].CustomerListID != "cl-fedcba9876543210" {
+		t.Fatalf("customer lists did not decode: %+v", audience)
+	}
+	got, err := json.Marshal(audience)
+	if err != nil || string(got) != raw {
+		t.Fatalf("JSON = %s, err=%v; want %s", got, err, raw)
+	}
+	grouped := `{"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"groups":[{"states":["VIC"],"gender":"any","include_unset_gender":false,"orders":{"mode":"none"},"customer_list_id":"cl-0123456789abcdef"}]}`
+	var withGroups message.CustomerMessageAudience
+	if err := json.Unmarshal([]byte(grouped), &withGroups); err != nil {
+		t.Fatal(err)
+	}
+	if withGroups.CustomerListID != "" || withGroups.Groups[0].CustomerListID != "cl-0123456789abcdef" {
+		t.Fatalf("grouped customer list did not decode: %+v", withGroups)
+	}
+	if got, err := json.Marshal(withGroups); err != nil || string(got) != grouped {
+		t.Fatalf("JSON = %s, err=%v; want %s", got, err, grouped)
 	}
 }

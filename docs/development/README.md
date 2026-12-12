@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.80.0` | 2026-12-13 | Minor |
 | `v53.79.0` | 2026-12-11 | Minor |
 | `v53.78.0` | 2026-12-11 | Minor |
 | `v53.77.0` | 2026-12-11 | Minor |
@@ -159,6 +160,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.80.0 (2026-12-13)
+
+Hand-picked customer lists and SMS in customer message audiences (Potato-Mart/Backend-Notification#139).
+
+- **Customer lists (Notification).** `message.CustomerMessageAudience` and `message.CustomerMessageAudienceGroup` gain optional `customer_list_id`, the opaque id of a customer list Notification stores (customer numbers staff pasted or uploaded). Empty applies no list rule; otherwise the customer must be on the list, on top of the group's other rules, and in an exclude group the listed customers are left out. When `groups` is set, the audience's flat `customer_list_id` must be empty, like its other flat fields. List members are still active retail customers in the message's country and markets, and consent and contact details still decide who can receive the message. Notification owns the list routes, storage and limits.
+- **SMS (Notification).** `message.CustomerMessage.Channel` may now be `sms` as well as `push` or `email`; the field type is unchanged (`notification_enums.NotificationChannel`), only its documented values widen.
+
+The change is additive: `customer_list_id` is omitted when empty, saved audiences keep their exact JSON and no data migration is needed. Notification adopts this version; every other service may bump without code changes.
 
 ## v53.79.0 (2026-12-11)
 
