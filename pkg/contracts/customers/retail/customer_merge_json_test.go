@@ -106,6 +106,11 @@ func TestCustomerMergeOperationJSONShape(t *testing.T) {
 		TargetAccountID: "acct-2", TargetUserID: "user-2", Actor: actor,
 	}, "merge_operation_id", "source_customer_number", "target_customer_number", "target_account_id", "target_user_id", "actor")
 	assertCustomerMergeRoundTrip(t, customers.CustomerMergeSubject{
+		MergeOperationID: "merge-3", SourceCustomerNumber: "RC-1", TargetCustomerNumber: "RC-2",
+		TargetAccountID: "acct-2", TargetUserID: "user-2", SourceAccountID: "acct-1", SourceUserID: "user-1", Actor: actor,
+	}, "merge_operation_id", "source_customer_number", "target_customer_number", "target_account_id", "target_user_id",
+		"source_account_id", "source_user_id", "actor")
+	assertCustomerMergeRoundTrip(t, customers.CustomerMergeSubject{
 		SourceCustomerNumber: "RC-1", TargetCustomerNumber: "RC-2", Actor: actor,
 	}, "source_customer_number", "target_customer_number", "actor")
 }

@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.83.0` | 2026-12-13 | Minor |
 | `v53.82.0` | 2026-12-13 | Minor |
 | `v53.81.0` | 2026-12-13 | Minor |
 | `v53.80.0` | 2026-12-13 | Minor |
@@ -162,6 +163,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.83.0 (2026-12-13)
+
+The source's sign-in on a customer merge (staff merge that also moves logins).
+
+- **Source sign-in (Customers).** `retail.CustomerMergeSubject` and `retail.CustomerMergeOperation` gain optional `source_account_id` and `source_user_id`, the source customer's Identity sign-in beside the target's `target_account_id` and `target_user_id`. Customers sends them when staff merge a source that holds a sign-in, so each peer can re-key what it holds under the source's account or user (Orders' `customer.id`, Supply's favourite lists) onto the target's. Both are omitted when the source has no sign-in, and a peer that predates them merges by customer number only.
+
+The change is additive: the new fields are omitted when empty, existing subjects and operations encode and decode unchanged and no data migration is needed. A peer that rejects unknown request fields must adopt this version before Customers sends them.
 
 ## v53.82.0 (2026-12-13)
 

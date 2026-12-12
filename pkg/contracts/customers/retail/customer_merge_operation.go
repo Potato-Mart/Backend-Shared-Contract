@@ -15,7 +15,8 @@ import (
 // Receipts. On completion the source is CLOSED with ClosedReason "merged" and
 // RetailCustomerLifecycle.MergedInto set to TargetCustomerNumber, and
 // Customers publishes customer.merged. TargetAccountID and TargetUserID are
-// the target's Identity sign-in, absent when it has none. Reason is the staff
+// the target's Identity sign-in, absent when it has none; SourceAccountID and
+// SourceUserID are the source's, absent when it has none. Reason is the staff
 // note (at most 500 characters); RequestID correlates the staff request.
 type CustomerMergeOperation struct {
 	ID                   string                           `json:"id"`
@@ -23,6 +24,8 @@ type CustomerMergeOperation struct {
 	TargetCustomerNumber string                           `json:"target_customer_number"`
 	TargetAccountID      string                           `json:"target_account_id,omitempty"`
 	TargetUserID         string                           `json:"target_user_id,omitempty"`
+	SourceAccountID      string                           `json:"source_account_id,omitempty"`
+	SourceUserID         string                           `json:"source_user_id,omitempty"`
 	Status               retail_enums.CustomerMergeStatus `json:"status"`
 	Receipts             []CustomerMergePeerReceipt       `json:"receipts,omitempty"`
 	Actor                security.ActorRef                `json:"actor"`
