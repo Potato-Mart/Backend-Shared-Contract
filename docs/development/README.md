@@ -171,6 +171,7 @@ Multi-asset copy for Google ads (Potato-Mart/Backend-Insights#129).
 - **Documentation.** `AdDraftPlacement` now says what `campaign_id` means on a new placement (only the ad set is created, in an existing campaign) and that a Performance Max campaign holds one asset group per copy language; `AdDraft.platform_ad_id` names the first asset group for a Performance Max draft.
 
 The change is additive: the new fields are omitted when empty, existing drafts encode and decode unchanged and no data migration is needed. Insights adopts this version; every other service may bump without code changes.
+
 ## v53.80.0 (2026-12-13)
 
 Hand-picked customer lists and SMS in customer message audiences (Potato-Mart/Backend-Notification#139).
