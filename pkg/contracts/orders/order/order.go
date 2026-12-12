@@ -8,6 +8,7 @@ import (
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/audit"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/commerce/commerce_enums"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/party"
@@ -118,7 +119,12 @@ type Order struct {
 	SurchargeAmount money.Money `json:"surcharge_amount,omitempty"`
 	Total           money.Money `json:"total"`
 
-	CouponCode            string                           `json:"coupon_code,omitempty"`
+	CouponCode string `json:"coupon_code,omitempty"`
+	// CouponNames are the coupon's localized names frozen from Pricing when
+	// the order was placed, so a later rename or deletion does not change the
+	// receipt. Omitted when the order has no coupon, the coupon had no names,
+	// or the order predates v53.82.0; readers then fall back to benefit text.
+	CouponNames           []localization.LocalizedName     `json:"coupon_names,omitempty"`
 	PromotionApplications []promotion.PromotionApplication `json:"promotion_applications"`
 	PromotionSavings      []promotion.PromotionSaving      `json:"promotion_savings,omitempty"`
 	PointRedemption       *PointRedemptionSnapshot         `json:"point_redemption,omitempty"`

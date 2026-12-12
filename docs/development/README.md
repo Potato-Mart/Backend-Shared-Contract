@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.82.0` | 2026-12-13 | Minor |
 | `v53.81.0` | 2026-12-13 | Minor |
 | `v53.80.0` | 2026-12-13 | Minor |
 | `v53.79.0` | 2026-12-11 | Minor |
@@ -161,6 +162,17 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.82.0 (2026-12-13)
+
+Coupon names on carts and orders, and more customer merge peers (mobile-apps review, 13 Dec).
+
+- **Coupon names (Orders, Pricing).** `cart.Cart`, `order.Order` and `reservation.CouponBenefitReservation` gain optional `coupon_names` (`[]localization.LocalizedName`, the same shape as `CouponContent.names`) beside `coupon_code`. Orders copies the names from Pricing when the order is placed, so a later rename or deletion of the coupon does not change the receipt, as `PromotionSaving.names` already does for promotions. Customer apps show the name and never the code; an order placed before this version has no names, and readers fall back to the benefit text.
+- **Coupon facts (Pricing).** `CouponFact` gains optional `coupon_names`, the coupon's names when the fact occurred. `analytics.coupon_fact` stays at version 1.
+- **Customer merge peers (Customers).** `CustomerMergeService` gains `identity`, `supply` and `notification`, so the staff merge saga can name the peers that will move sign-in bindings, favourites and notification preferences. No service sends them yet.
+- **Documentation.** `coupon.Coupon` no longer says customers enter a code at checkout: coupons are held in the wallet, and the code is an internal key that customer apps never display.
+
+The change is additive: the new fields are omitted when empty, existing records encode and decode unchanged and no data migration is needed. A reader that validates `CustomerMergeService` accepts the new values only after it bumps. Orders adopts this version; every other service may bump without code changes.
 
 ## v53.81.0 (2026-12-13)
 
