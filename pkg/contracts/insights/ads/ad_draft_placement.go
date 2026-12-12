@@ -8,7 +8,13 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/insight
 // settings below are absent. When Mode is new, Campaign and AdSet carry the
 // settings for the campaign and ad set to create, in the same normalised shape
 // a delivery change uses, and AdSetID is empty. CampaignID may name an
-// existing campaign that a new ad set is added to.
+// existing campaign that a new ad set is added to: Campaign and CampaignName
+// are then absent, because the campaign and its settings already exist, and
+// only the ad set is created.
+//
+// A Google Performance Max campaign holds asset groups rather than ad groups:
+// one asset group per copy language is created from the draft's copy and
+// creative, and AdSet is empty.
 //
 // A new placement also needs the settings that exist only at creation and are
 // not delivery settings, so they are not part of AdChangeSet: the names, the

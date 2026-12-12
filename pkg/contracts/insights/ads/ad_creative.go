@@ -10,8 +10,15 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/insight
 // cannot be changed, so only a call to action and a tracked link are added.
 // Cropping happens before an image reaches here, as a new media item, so the
 // original is never altered.
+//
+// LogoMediaCodes names the square logo images of a Google ad, from the same
+// media library: a Performance Max asset group requires at least one, and a
+// responsive display ad uses them in place of its square images. They are
+// separate from MediaCodes because a logo is not a marketing image, and empty
+// for a format without a logo slot.
 type AdCreative struct {
-	Source     ads_enums.AdCreativeSource `json:"source,omitempty"`
-	MediaCodes []string                   `json:"media_codes,omitempty"`
-	PostID     string                     `json:"post_id,omitempty"`
+	Source         ads_enums.AdCreativeSource `json:"source,omitempty"`
+	MediaCodes     []string                   `json:"media_codes,omitempty"`
+	LogoMediaCodes []string                   `json:"logo_media_codes,omitempty"`
+	PostID         string                     `json:"post_id,omitempty"`
 }
