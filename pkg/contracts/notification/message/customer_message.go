@@ -14,8 +14,8 @@ import (
 //
 // Code is the message's immutable business key within CountryCode. Title is
 // the staff-facing name shown in lists and history, never sent to customers;
-// it is required and 1 to 120 characters after trimming. Channel is push or
-// email (one channel per message) and equals Content.Channel. TopicCode is
+// it is required and 1 to 120 characters after trimming. Channel is push,
+// email or sms (one channel per message) and equals Content.Channel. TopicCode is
 // the open Notification topic the message is sent under, which decides
 // consent. Content holds the en, zh-TW and zh-CN variants.
 //
