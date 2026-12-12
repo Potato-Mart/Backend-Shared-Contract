@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.81.0` | 2026-12-13 | Minor |
 | `v53.80.0` | 2026-12-13 | Minor |
 | `v53.79.0` | 2026-12-11 | Minor |
 | `v53.78.0` | 2026-12-11 | Minor |
@@ -160,6 +161,16 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.81.0 (2026-12-13)
+
+Multi-asset copy for Google ads (Potato-Mart/Backend-Insights#129).
+
+- **Headline and description variants (Insights).** `ads.AdCopy` gains optional `headlines` and `descriptions`, the further variants a Google ad rotates after `headline` and `description`: a Performance Max asset group shows `headline` then `headlines`, and `description` then `descriptions`, and so may a responsive display ad. They are empty for a format with one slot each. `long_headline` and `business_name` already existed and map onto the asset group's slots of the same names.
+- **Logos (Insights).** `ads.AdCreative` gains optional `logo_media_codes`, square logo images from the media library for a Google ad: a Performance Max asset group requires at least one, and a responsive display ad uses them instead of a square image doubling as the logo. The marketing images stay in `media_codes`.
+- **Documentation.** `AdDraftPlacement` now says what `campaign_id` means on a new placement (only the ad set is created, in an existing campaign) and that a Performance Max campaign holds one asset group per copy language; `AdDraft.platform_ad_id` names the first asset group for a Performance Max draft.
+
+The change is additive: the new fields are omitted when empty, existing drafts encode and decode unchanged and no data migration is needed. Insights adopts this version; every other service may bump without code changes.
 
 ## v53.80.0 (2026-12-13)
 

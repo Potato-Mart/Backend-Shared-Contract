@@ -16,7 +16,9 @@ import (
 // RejectionReasonCodes, which are our own codes rather than platform wording.
 // ValidationCodes are the problems found before submission, for example an
 // image ratio or a landing page that cannot be reached. PlatformAdID is filled
-// once the platform has created the ad. PlatformObjects lists every object any
+// once the platform has created the ad; a Google Performance Max draft has no
+// ads of its own, so it names the first language's asset group instead.
+// PlatformObjects lists every object any
 // submission of this draft created and what became of it, including any
 // removed again after a later step failed, so an object left paused by a
 // failed attempt stays visible after a retry.
