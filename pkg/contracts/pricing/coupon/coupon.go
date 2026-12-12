@@ -10,8 +10,12 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pricing/promotion"
 )
 
-// Coupon is a code-based discount that customers enter at checkout.
-// Unlike Promotion (auto-applied rule), a coupon is manually redeemed.
+// Coupon is a discount a customer holds in their wallet and redeems at
+// checkout. Unlike Promotion (auto-applied rule), a coupon is redeemed on
+// purpose. Customers receive it from staff, campaigns, automatic rules,
+// referrals or rewards, or claim it with a code they were given. Code is an
+// internal key that customer apps never display; Content.Names is the
+// customer-facing name.
 type Coupon struct {
 	// ID is immutable and identifies entitlement history even if Code changes.
 	ID      string        `json:"id"`

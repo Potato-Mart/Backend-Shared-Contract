@@ -7,6 +7,7 @@ import (
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/audit"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/commerce/commerce_enums"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/buyer"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/shipping"
 
@@ -34,7 +35,10 @@ type Cart struct {
 	FulfilmentLocation shipping.FulfilmentLocationSnapshot `json:"fulfilment_location"`
 	Items              []CartItem                          `json:"items"`
 	CouponCode         string                              `json:"coupon_code,omitempty"`
-	ManualDiscount     *CartManualDiscountSelection        `json:"manual_discount,omitempty"`
+	// CouponNames are the localized names Pricing returned for CouponCode on
+	// the latest preview. Omitted when no coupon is applied or it has no names.
+	CouponNames    []localization.LocalizedName `json:"coupon_names,omitempty"`
+	ManualDiscount *CartManualDiscountSelection `json:"manual_discount,omitempty"`
 	// GiftCardIssues are the gift cards being sold on a till cart, one per
 	// line. They are not Items: Orders turns each into a face-value order line
 	// at settlement. Omitted when the cart sells no gift card.
