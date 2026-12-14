@@ -90,9 +90,12 @@ type Order struct {
 
 	// ── Money ─────────────────────────────────────────────────────────
 	// Subtotal is merchandise before promotion discounts. Total is the commercial
-	// order obligation including shipping, applicable tax, tip and surcharge.
+	// order obligation: merchandise after discounts, plus ShippingAmount less
+	// ShippingDiscountAmount, plus applicable tax, tip and surcharge.
 	// Points and gift cards are tenders; they never reduce Total or
 	// become promotion discounts. TaxAmount may already be included in inclusive prices.
+	// Orders created before v53.85.0 have a zero ShippingDiscountAmount and
+	// may carry a delivery coupon as an order-level tender instead.
 	Subtotal       money.Money `json:"subtotal"`
 	DiscountAmount money.Money `json:"discount_amount"`
 	// ManualDiscount is Pricing's evidence of a cart-level manual discount,
@@ -107,8 +110,16 @@ type Order struct {
 	// already included in DiscountAmount and the item price snapshots.
 	// Omitted when the order has none.
 	DiscountAdjustments []quote.OrderDiscountAdjustment `json:"discount_adjustments,omitempty"`
-	ShippingAmount      money.Money                     `json:"shipping_amount"`
-	TaxAmount           money.Money                     `json:"tax_amount"`
+	// ShippingAmount is the gross delivery fee, before any coupon waiver.
+	ShippingAmount money.Money `json:"shipping_amount"`
+	// ShippingDiscountAmount is the part of ShippingAmount waived by a
+	// delivery coupon; it reduces Total and is not a payment or tender. No
+	// GST is charged on the waived part. Zero when no fee was waived.
+	ShippingDiscountAmount money.Money `json:"shipping_discount_amount"`
+	// ShippingDiscountCouponCode is the coupon that waived the delivery fee.
+	// Omitted when ShippingDiscountAmount is zero.
+	ShippingDiscountCouponCode string      `json:"shipping_discount_coupon_code,omitempty"`
+	TaxAmount                  money.Money `json:"tax_amount"`
 	// TipAmount and SurchargeAmount surface card-terminal-applied
 	// extras. They are part of the customer-paid total and must appear
 	// on tax invoices.

@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.85.0` | 2026-12-14 | Minor |
 | `v53.84.0` | 2026-12-14 | Minor |
 | `v53.83.0` | 2026-12-13 | Minor |
 | `v53.82.0` | 2026-12-13 | Minor |
@@ -164,6 +165,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.85.0 (2026-12-14)
+
+Delivery fees waived by a coupon (owner decision 2026-12-14: a coupon that waives the delivery fee waives it on the order and is not a payment).
+
+- **Shipping discount (Orders).** `order.Order` gains `shipping_discount_amount` (`money.Money`), the part of `shipping_amount` waived by a delivery coupon, and optional `shipping_discount_coupon_code`, the coupon that waived it. `shipping_amount` stays the gross delivery fee. `total` is now documented as merchandise after discounts, plus `shipping_amount` less `shipping_discount_amount`, plus applicable tax, tip and surcharge. The waiver is not a tender and never appears in gift-card, point or tender-plan redemptions. No GST is charged on the waived part of the fee. `shipping_discount_amount` is a zero amount and `shipping_discount_coupon_code` is omitted when no fee was waived.
+- **Existing orders.** Orders created before this version are left unchanged: they decode with a zero `shipping_discount_amount` and no code, and may carry a delivery coupon as an order-level tender instead. Readers must not re-derive a waiver for them.
+
+The change is additive: the module path stays `/v53` and no data migration is needed. `shipping_discount_amount` is always present in newly encoded orders (a zero amount when nothing was waived), so a consumer that decodes orders with unknown fields rejected must adopt this version before Orders writes it. Orders sets the fields; Payments, Notification, Insights and other order readers that compute or show the fee should subtract `shipping_discount_amount` from `shipping_amount`. Every other service may bump without code changes.
 
 ## v53.84.0 (2026-12-14)
 
