@@ -52,6 +52,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.84.0` | 2026-12-14 | Minor |
 | `v53.83.0` | 2026-12-13 | Minor |
 | `v53.82.0` | 2026-12-13 | Minor |
 | `v53.81.0` | 2026-12-13 | Minor |
@@ -163,6 +164,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.84.0 (2026-12-14)
+
+The buyer's name and phone on receipts (pickup orders without a billing address, Potato-Mart/Backend-Orders#685).
+
+- **Buyer contact (Payments).** `receipt.ReceiptSnapshot` gains optional `buyer_contact`, a `party.Recipient` with the buyer's `name` and `phone` as printed on the receipt. Payments freezes it from the order's customer, the phone falling back to the billing contact, and never sets its `email`. It is omitted when the sale has no known buyer name or phone (for example an anonymous POS sale). It is separate from `buyer`, which stays the tax-invoice legal identity; a pickup order with no billing address may now carry a `buyer` whose `name` is the customer's name and which has no `address`.
+
+The change is additive: the new field is omitted when empty, existing receipts encode and decode unchanged and no data migration is needed. Consumers that decode receipts strictly (Notification) must adopt this version before Payments sends it.
 
 ## v53.83.0 (2026-12-13)
 

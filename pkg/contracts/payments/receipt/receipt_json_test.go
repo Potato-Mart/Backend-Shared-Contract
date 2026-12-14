@@ -8,6 +8,7 @@ import (
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging/packaging_enums"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/party"
 	security "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/security"
 	sales "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/order"
 	pos "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/payments/receipt"
@@ -60,5 +61,32 @@ func TestReceiptSnapshotJSONUsesCustomerSafeFrozenLines(t *testing.T) {
 		if strings.Contains(string(payload), removed) {
 			t.Fatalf("receipt JSON exposes removed pricing/inventory field %s: %s", removed, payload)
 		}
+	}
+}
+
+func TestReceiptSnapshotBuyerContactIsOptionalNameAndPhone(t *testing.T) {
+	receipt := pos.ReceiptSnapshot{
+		OrderNumber:  "SO-1",
+		BuyerContact: &party.Recipient{Name: "Ada Lovelace", Phone: "+61400000000"},
+	}
+	payload, err := json.Marshal(receipt)
+	if err != nil {
+		t.Fatalf("marshal receipt: %v", err)
+	}
+	want := `"buyer_contact":{"name":"Ada Lovelace","phone":"+61400000000"}`
+	if !strings.Contains(string(payload), want) {
+		t.Fatalf("receipt JSON = %s, want %s", payload, want)
+	}
+	var decoded pos.ReceiptSnapshot
+	if err := json.Unmarshal(payload, &decoded); err != nil || decoded.BuyerContact == nil || *decoded.BuyerContact != *receipt.BuyerContact {
+		t.Fatalf("receipt buyer contact round trip: %+v %v", decoded.BuyerContact, err)
+	}
+
+	anonymous, err := json.Marshal(pos.ReceiptSnapshot{OrderNumber: "SO-2"})
+	if err != nil {
+		t.Fatalf("marshal anonymous receipt: %v", err)
+	}
+	if strings.Contains(string(anonymous), "buyer_contact") {
+		t.Fatalf("anonymous receipt must omit buyer_contact: %s", anonymous)
 	}
 }

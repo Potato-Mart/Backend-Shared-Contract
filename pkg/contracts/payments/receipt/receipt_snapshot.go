@@ -2,6 +2,7 @@ package receipt
 
 import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/party"
 	security "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/security"
 	sales "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/order"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/payments/merchant"
@@ -20,6 +21,12 @@ import (
 // always issued for a completed sale; "tax_invoice" is rendered only when the
 // document qualifies, and Buyer is required when the market's tax-invoice
 // threshold applies.
+//
+// BuyerContact is the buyer's name and phone as printed on the receipt, frozen
+// from the order's customer (the phone falls back to the billing contact). It
+// is present only when the sale has a known buyer with a name or phone, and
+// its Email is never set. It is separate from Buyer, which stays the
+// tax-invoice legal identity.
 type ReceiptSnapshot struct {
 	OrderNumber string    `json:"order_number"`
 	MarketCode  string    `json:"market_code"`
@@ -29,6 +36,7 @@ type ReceiptSnapshot struct {
 	DocumentKind          payment_enums.DocumentKind          `json:"document_kind"`
 	Issuer                merchant.MerchantLegalSnapshot      `json:"issuer"`
 	Buyer                 *payment.BuyerLegalSnapshot         `json:"buyer,omitempty"`
+	BuyerContact          *party.Recipient                    `json:"buyer_contact,omitempty"`
 	Attribution           sales.POSAttribution                `json:"attribution"`
 	Lines                 []ReceiptLine                       `json:"lines"`
 	Subtotal              money.Money                         `json:"subtotal"`
