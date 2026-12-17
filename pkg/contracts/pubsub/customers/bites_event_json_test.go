@@ -1,0 +1,75 @@
+package customers_test
+
+import (
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	event "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pubsub/customers"
+)
+
+func TestBitesEventsRoundTrip(t *testing.T) {
+	at := time.Date(2026, 12, 17, 1, 2, 3, 0, time.UTC)
+
+	assertV5358RoundTrip(t, event.BitesPostPublishedEvent{
+		PostID: "post-1", CreatorCustomerNumber: "RC-1", SKUCodes: []string{"SKU-1", "SKU-2"},
+		Locale: "zh-TW", MarketCode: "AU-VIC", CountryCode: "AU", OccurredAt: at,
+	}, "post_id", "creator_customer_number", "sku_codes", "locale", "market_code", "country_code", "occurred_at")
+	assertV5358RoundTrip(t, event.BitesPostPublishedEvent{
+		PostID: "post-1", CreatorCustomerNumber: "RC-1", OccurredAt: at,
+	}, "post_id", "creator_customer_number", "occurred_at")
+
+	assertV5358RoundTrip(t, event.BitesCommentCreatedEvent{
+		CommentID: "comment-1", PostID: "post-1", PostCreatorCustomerNumber: "RC-1", AuthorCustomerNumber: "RC-2", OccurredAt: at,
+	}, "comment_id", "post_id", "post_creator_customer_number", "author_customer_number", "occurred_at")
+	assertV5358RoundTrip(t, event.BitesCommentCreatedEvent{
+		CommentID: "comment-2", PostID: "post-1", PostCreatorCustomerNumber: "RC-1", AuthorCustomerNumber: "RC-3",
+		ParentCommentID: "comment-1", ParentAuthorCustomerNumber: "RC-2", OccurredAt: at,
+	}, "comment_id", "post_id", "post_creator_customer_number", "author_customer_number",
+		"parent_comment_id", "parent_author_customer_number", "occurred_at")
+
+	assertV5358RoundTrip(t, event.BitesFollowCreatedEvent{
+		FollowerCustomerNumber: "RC-2", CreatorCustomerNumber: "RC-1", OccurredAt: at,
+	}, "follower_customer_number", "creator_customer_number", "occurred_at")
+
+	assertV5358RoundTrip(t, event.BitesSaveAddedEvent{
+		CustomerNumber: "RC-2", PostID: "post-1", CreatorCustomerNumber: "RC-1", OccurredAt: at,
+	}, "customer_number", "post_id", "creator_customer_number", "occurred_at")
+	assertV5358RoundTrip(t, event.BitesSaveAddedEvent{
+		CustomerNumber: "RC-2", RecipeID: "recipe-1", OccurredAt: at,
+	}, "customer_number", "recipe_id", "occurred_at")
+
+	assertV5358RoundTrip(t, event.BitesShareOpenedEvent{
+		ShareID: "share-1", SharerCustomerNumber: "RC-2", PostID: "post-1", CreatorCustomerNumber: "RC-1",
+		OpenCount: 3, TotalOpenCount: 8, OccurredAt: at,
+	}, "share_id", "sharer_customer_number", "post_id", "creator_customer_number", "open_count", "total_open_count", "occurred_at")
+
+	assertV5358RoundTrip(t, event.BitesRecipePublishedEvent{
+		RecipeID: "recipe-1", SKUCodes: []string{"SKU-1"}, CampaignCodes: []string{"CNY-2027"}, OccurredAt: at,
+	}, "recipe_id", "sku_codes", "campaign_codes", "occurred_at")
+}
+
+// TestBitesEventsCarryNoFreeTextOrContactFields keeps customer-written text,
+// names and contact details out of every Bites payload.
+func TestBitesEventsCarryNoFreeTextOrContactFields(t *testing.T) {
+	forbidden := []string{"text", "caption", "comment_body", "nickname", "name", "email", "phone", "url", "avatar"}
+	for _, model := range []any{
+		event.BitesPostPublishedEvent{}, event.BitesCommentCreatedEvent{}, event.BitesFollowCreatedEvent{},
+		event.BitesSaveAddedEvent{}, event.BitesShareOpenedEvent{}, event.BitesRecipePublishedEvent{},
+	} {
+		modelType := reflect.TypeOf(model)
+		for index := 0; index < modelType.NumField(); index++ {
+			key, _, _ := strings.Cut(modelType.Field(index).Tag.Get("json"), ",")
+			for _, fragment := range forbidden {
+				if strings.Contains(key, fragment) {
+					t.Errorf("%s.%s must not be on bites-events", modelType.Name(), key)
+				}
+			}
+		}
+		if _, err := json.Marshal(model); err != nil {
+			t.Errorf("marshal empty %s: %v", modelType.Name(), err)
+		}
+	}
+}

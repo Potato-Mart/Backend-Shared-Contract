@@ -48,6 +48,7 @@ var expectedEnumPackages = []string{
 	"contracts/orders/subscription/subscription_enums",
 	"contracts/payments/register/register_enums",
 	"contracts/pubsub/pricing/promotion_enums",
+	"contracts/pubsub/pricing/task_enums",
 	"contracts/pubsub/supply/supply_enums",
 	"contracts/orders/shipping/shipping_enums",
 	"contracts/payments/payment/payment_enums",

@@ -78,6 +78,15 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 				event_enums.EventTypeAnalyticsMessageDeliveryFact,
 				event_enums.EventTypeAnalyticsMessageEngagementFact,
 				event_enums.EventTypeCustomerMerged,
+				event_enums.EventTypeBitesPostPublished,
+				event_enums.EventTypeBitesCommentCreated,
+				event_enums.EventTypeBitesFollowCreated,
+				event_enums.EventTypeBitesSaveAdded,
+				event_enums.EventTypeBitesShareOpened,
+				event_enums.EventTypeBitesRecipePublished,
+				event_enums.EventTypeBitesDailyViewThresholdReached,
+				event_enums.EventTypeTaskRewardChanged,
+				event_enums.EventTypeTaskUploadCreditGranted,
 			},
 			invalid: event_enums.EventType("__invalid__"),
 		},
@@ -134,6 +143,15 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 		event_enums.EventTypeAnalyticsMessageEngagementFact: "analytics.message_engagement_fact",
 		event_enums.EventTypeOrderDeliveryChanged:           "order.delivery_changed",
 		event_enums.EventTypeCustomerMerged:                 "customer.merged",
+		event_enums.EventTypeBitesPostPublished:             "bites.post_published",
+		event_enums.EventTypeBitesCommentCreated:            "bites.comment_created",
+		event_enums.EventTypeBitesFollowCreated:             "bites.follow_created",
+		event_enums.EventTypeBitesSaveAdded:                 "bites.save_added",
+		event_enums.EventTypeBitesShareOpened:               "bites.share_opened",
+		event_enums.EventTypeBitesRecipePublished:           "bites.recipe_published",
+		event_enums.EventTypeBitesDailyViewThresholdReached: "bites.daily_view_threshold_reached",
+		event_enums.EventTypeTaskRewardChanged:              "task.reward_changed",
+		event_enums.EventTypeTaskUploadCreditGranted:        "task.upload_credit_granted",
 	} {
 		if got := eventType.String(); got != want || !eventType.IsValid() {
 			t.Fatalf("event type = %q valid=%v, want %q", got, eventType.IsValid(), want)
@@ -144,5 +162,8 @@ func TestInventoryAndCommerceEventTypes(t *testing.T) {
 	}
 	if got := event_enums.EventTopicNotificationEvents.String(); got != "notification-events" || !event_enums.EventTopicNotificationEvents.IsValid() {
 		t.Fatalf("notification topic = %q", got)
+	}
+	if got := event_enums.EventTopicBitesEvents.String(); got != "bites-events" || !event_enums.EventTopicBitesEvents.IsValid() {
+		t.Fatalf("bites topic = %q", got)
 	}
 }
