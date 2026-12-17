@@ -214,6 +214,7 @@ var v33ModelPackageManifest = map[string]string{
 	"contracts/pricing/wallet/reward":                                "record",
 	"contracts/pricing/wallet/wallet_enums":                          "enum",
 	"contracts/pubsub/customers":                                     "record",
+	"contracts/pubsub/customers/bites_enums":                         "enum",
 	"contracts/pubsub/envelope":                                      "record",
 	"contracts/pubsub/insights":                                      "record",
 	"contracts/pubsub/notification":                                  "record",
@@ -486,7 +487,10 @@ var modelPackageManifest map[string]string
 // TaskPeriod, TaskRewardKind and TaskRewardStatus leaf enums;
 // PointLedgerReason only gains TASK and CHECK_IN, OrderStatusChangedEvent only
 // gains the optional channel, and the topic enum only gains bites-events.
-const exportedTypeManifestDigest = "ef6bc4d5517385301180cdd5fff318ea512e1f32e9de4e9c5fcbc3c4a3a50e3b"
+// V53.87 adds the Customers-owned BitesPostStatusChangedEvent payload and its
+// BitesPostStatus leaf enum; the event type enum only gains
+// bites.post_status_changed.
+const exportedTypeManifestDigest = "c1d00e23b110d32b6fa9b0aa72554f17460e9a30437a3b71572eb7eebe3f2038"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

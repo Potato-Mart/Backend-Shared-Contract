@@ -56,11 +56,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 42 | `BitesDailyViewThresholdReachedEvent` | `bites.daily_view_threshold_reached` | `bites-events` |
 | 43 | `TaskRewardChangedEvent` | `task.reward_changed` | `storefront-events` |
 | 44 | `UploadCreditGrantedEvent` | `task.upload_credit_granted` | `storefront-events` |
+| 45 | `BitesPostStatusChangedEvent` | `bites.post_status_changed` | `bites-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.87.0` | 2026-12-17 | Minor |
 | `v53.86.0` | 2026-12-17 | Minor |
 | `v53.85.0` | 2026-12-14 | Minor |
 | `v53.84.0` | 2026-12-14 | Minor |
@@ -175,6 +177,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.87.0 (2026-12-17)
+
+Hidden and deleted Bites posts (Potato-Mart/Backend-Shared-Contract#223), so that Insights can take them out of its rankings.
+
+- **Post status (Customers).** New `bites.post_status_changed` v1 on `bites-events` (`customers.BitesPostStatusChangedEvent`: `post_id`, `status` of `PUBLIC`, `HIDDEN` or `DELETED`, `occurred_at`), published when a published post is hidden, shown again or deleted. The aggregate ID is the post ID. The first publication stays `bites.post_published`. Consumers stop showing any post that is not `PUBLIC`, treat an unknown status as `HIDDEN` and keep the status with the latest `occurred_at`; `DELETED` is final. The event names no customer and gives no reason. `BitesPostStatus` is in the new leaf package `contracts/pubsub/customers/bites_enums`.
+- **Recipes.** There is no such event for recipes: no service keeps a list of published recipes outside Customers, so none has to remove one.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Each `bites-events` subscriber must acknowledge the new type if it does not use it. Insights applies it.
 
 ## v53.86.0 (2026-12-17)
 
