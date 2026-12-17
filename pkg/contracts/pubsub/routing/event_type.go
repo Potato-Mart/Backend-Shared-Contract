@@ -126,6 +126,24 @@ const (
 	// EventTypeCustomerMerged is Customers' completed, irreversible retail
 	// customer merge on customer-events.
 	EventTypeCustomerMerged EventType = "customer.merged"
+	// EventTypeBitesPostPublished, EventTypeBitesCommentCreated,
+	// EventTypeBitesFollowCreated, EventTypeBitesSaveAdded,
+	// EventTypeBitesShareOpened and EventTypeBitesRecipePublished are
+	// Customers' Bites facts on bites-events.
+	EventTypeBitesPostPublished   EventType = "bites.post_published"
+	EventTypeBitesCommentCreated  EventType = "bites.comment_created"
+	EventTypeBitesFollowCreated   EventType = "bites.follow_created"
+	EventTypeBitesSaveAdded       EventType = "bites.save_added"
+	EventTypeBitesShareOpened     EventType = "bites.share_opened"
+	EventTypeBitesRecipePublished EventType = "bites.recipe_published"
+	// EventTypeBitesDailyViewThresholdReached is Insights' fact on
+	// bites-events that a customer viewed a configured number of Bites photos
+	// in one Melbourne day.
+	EventTypeBitesDailyViewThresholdReached EventType = "bites.daily_view_threshold_reached"
+	// EventTypeTaskRewardChanged and EventTypeTaskUploadCreditGranted are
+	// Pricing's customer task reward facts on storefront-events.
+	EventTypeTaskRewardChanged       EventType = "task.reward_changed"
+	EventTypeTaskUploadCreditGranted EventType = "task.upload_credit_granted"
 )
 
 func (t EventType) IsValid() bool {
@@ -162,7 +180,12 @@ func (t EventType) IsValid() bool {
 		EventTypePurchaseOrderChanged, EventTypeSupplierChanged,
 		EventTypeReplenishmentSettingChanged, EventTypeAnalyticsSearchFact,
 		EventTypeAnalyticsMessageDeliveryFact, EventTypeAnalyticsMessageEngagementFact,
-		EventTypeCustomerMerged:
+		EventTypeCustomerMerged,
+		EventTypeBitesPostPublished, EventTypeBitesCommentCreated,
+		EventTypeBitesFollowCreated, EventTypeBitesSaveAdded,
+		EventTypeBitesShareOpened, EventTypeBitesRecipePublished,
+		EventTypeBitesDailyViewThresholdReached,
+		EventTypeTaskRewardChanged, EventTypeTaskUploadCreditGranted:
 		return true
 	default:
 		return false

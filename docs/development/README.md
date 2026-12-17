@@ -47,11 +47,21 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 33 | `MessageDeliveryFact` | `analytics.message_delivery_fact` | `notification-events` |
 | 34 | `MessageEngagementFact` | `analytics.message_engagement_fact` | `notification-events` |
 | 35 | `CustomerMergedEvent` | `customer.merged` | `customer-events` |
+| 36 | `BitesPostPublishedEvent` | `bites.post_published` | `bites-events` |
+| 37 | `BitesCommentCreatedEvent` | `bites.comment_created` | `bites-events` |
+| 38 | `BitesFollowCreatedEvent` | `bites.follow_created` | `bites-events` |
+| 39 | `BitesSaveAddedEvent` | `bites.save_added` | `bites-events` |
+| 40 | `BitesShareOpenedEvent` | `bites.share_opened` | `bites-events` |
+| 41 | `BitesRecipePublishedEvent` | `bites.recipe_published` | `bites-events` |
+| 42 | `BitesDailyViewThresholdReachedEvent` | `bites.daily_view_threshold_reached` | `bites-events` |
+| 43 | `TaskRewardChangedEvent` | `task.reward_changed` | `storefront-events` |
+| 44 | `UploadCreditGrantedEvent` | `task.upload_credit_granted` | `storefront-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.86.0` | 2026-12-17 | Minor |
 | `v53.85.0` | 2026-12-14 | Minor |
 | `v53.84.0` | 2026-12-14 | Minor |
 | `v53.83.0` | 2026-12-13 | Minor |
@@ -165,6 +175,20 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.86.0 (2026-12-17)
+
+Shared types for Bites (食光): point reasons, Bites events, task reward events and the order channel on status changes (Potato-Mart/Backend-Shared-Contract#223). Bites ships switched off, so no service publishes the new events yet.
+
+- **Point reasons (Pricing).** `wallet_enums.PointLedgerReason` gains `TASK` (a completed task, milestone or full-day bonus) and `CHECK_IN` (a daily check-in). Both are ordinary membership points in the existing ledger. Check-in points written before this version carry `MANUAL` and are not rewritten.
+- **Bites topic (Customers).** New topic `bites-events`, for facts about the Bites family. Customers publishes six v1 facts on it, and none carries a caption, comment text, nickname, photo address or contact detail: `bites.post_published` (`BitesPostPublishedEvent`: `post_id`, `creator_customer_number`, `sku_codes`, `locale`, `market_code`, `country_code`), `bites.comment_created` (`BitesCommentCreatedEvent`: `comment_id`, `post_id`, `post_creator_customer_number`, `author_customer_number` and, for a reply, `parent_comment_id` and `parent_author_customer_number`), `bites.follow_created` (`BitesFollowCreatedEvent`: `follower_customer_number`, `creator_customer_number`), `bites.save_added` (`BitesSaveAddedEvent`: `customer_number`, `post_id` or `recipe_id`, `creator_customer_number`), `bites.share_opened` (`BitesShareOpenedEvent`: `share_id`, `sharer_customer_number`, `post_id` or `recipe_id`, `creator_customer_number`, `open_count`, `total_open_count`) and `bites.recipe_published` (`BitesRecipePublishedEvent`: `recipe_id`, `sku_codes`, `campaign_codes`). Each has `occurred_at`. Share opens are aggregated per link, not one event per open.
+- **Daily view threshold (Insights).** New `bites.daily_view_threshold_reached` v1 on `bites-events` (`insights.BitesDailyViewThresholdReachedEvent`, new package `contracts/pubsub/insights`: `customer_number`, `business_date`, `threshold`, `view_count`, `occurred_at`). Customer, business date and threshold are the dedupe key. It uses `bites-events` because topics are scoped by aggregate family, not by publisher, as Notification's and Pricing's facts on `customer-events` already show, and because Pricing, its only consumer, subscribes to that topic for the other task facts. The Insights publisher identity needs a publish grant on the topic.
+- **Task rewards (Pricing).** New `task.reward_changed` v1 (`TaskRewardChangedEvent`: `award_id`, `customer_number`, `task_id` or `milestone_id`, `task_names`, `period` of `DAILY`, `WEEKLY` or `MONTHLY`, `period_key`, `status` of `READY` or `PAID`, `reward_kind` of `POINTS`, `COUPON` or `UPLOAD_CREDIT`, `reward_quantity`, `coupon_code`, `occurred_at`) and `task.upload_credit_granted` v1 (`UploadCreditGrantedEvent`: `award_id`, `customer_number`, `credits`, `occurred_at`), both on `storefront-events`. `award_id` is deterministic, so a retry repeats the same ID: Notification dedupes on `award_id` and `status`, and Customers adds the credits once per `award_id`. The enums are in the new leaf package `contracts/pubsub/pricing/task_enums`.
+- **Order channel (Orders).** `orders.OrderStatusChangedEvent` gains optional `channel` (`commerce_enums.OrderType`, as on `order.paid`), so a consumer can ignore imported orders. Empty means the publisher did not state it. Orders fills it in a later release.
+
+Notification topic codes are open strings owned by Notification, so none is added here.
+
+The change is additive: no existing field, JSON name, enum value or event version changes, the module path stays `/v53`, and no data migration is needed. Consumers that reject unknown event types on `storefront-events` (Customers, Notification, Pricing) must acknowledge or handle the two `task.*` events before Pricing publishes them, every `bites-events` subscriber must acknowledge the types it does not use, and an `order-events` consumer that rejects unknown fields must take this version before Orders sets `channel`.
 
 ## v53.85.0 (2026-12-14)
 

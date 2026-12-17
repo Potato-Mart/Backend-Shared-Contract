@@ -80,6 +80,16 @@ var eventTypeVersionRegistry = map[EventType]string{
 	EventTypeAnalyticsMessageDeliveryFact:   "v1",
 	EventTypeAnalyticsMessageEngagementFact: "v1",
 	EventTypeCustomerMerged:                 "v1",
+
+	EventTypeBitesPostPublished:             "v1",
+	EventTypeBitesCommentCreated:            "v1",
+	EventTypeBitesFollowCreated:             "v1",
+	EventTypeBitesSaveAdded:                 "v1",
+	EventTypeBitesShareOpened:               "v1",
+	EventTypeBitesRecipePublished:           "v1",
+	EventTypeBitesDailyViewThresholdReached: "v1",
+	EventTypeTaskRewardChanged:              "v1",
+	EventTypeTaskUploadCreditGranted:        "v1",
 }
 
 func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T) {
@@ -155,9 +165,19 @@ func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T
 		EventTypeAnalyticsMessageDeliveryFact:   "v1",
 		EventTypeAnalyticsMessageEngagementFact: "v1",
 		EventTypeCustomerMerged:                 "v1",
+
+		EventTypeBitesPostPublished:             "v1",
+		EventTypeBitesCommentCreated:            "v1",
+		EventTypeBitesFollowCreated:             "v1",
+		EventTypeBitesSaveAdded:                 "v1",
+		EventTypeBitesShareOpened:               "v1",
+		EventTypeBitesRecipePublished:           "v1",
+		EventTypeBitesDailyViewThresholdReached: "v1",
+		EventTypeTaskRewardChanged:              "v1",
+		EventTypeTaskUploadCreditGranted:        "v1",
 	}
-	if len(expected) != 67 {
-		t.Fatalf("expected event registry test has %d entries, want 67", len(expected))
+	if len(expected) != 76 {
+		t.Fatalf("expected event registry test has %d entries, want 76", len(expected))
 	}
 	if len(eventTypeVersionRegistry) != len(expected) {
 		t.Fatalf("event registry has %d entries, want %d", len(eventTypeVersionRegistry), len(expected))

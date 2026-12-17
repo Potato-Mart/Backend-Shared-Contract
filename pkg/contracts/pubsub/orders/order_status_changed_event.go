@@ -1,6 +1,7 @@
 package orders
 
 import (
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/commerce/commerce_enums"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/geography"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/orders/order/order_enums"
 	"time"
@@ -33,4 +34,9 @@ type OrderStatusChangedEvent struct {
 	// apply it only when it is newer than the revision they hold; zero means
 	// the publisher predates revisions.
 	Revision int64 `json:"revision,omitempty"`
+	// Channel is the order's sales channel, the same value as
+	// OrderPaidEvent.Channel. It lets a consumer ignore imported orders.
+	// Empty means the publisher did not state it, which is not evidence that
+	// the order was placed by a customer.
+	Channel commerce_enums.OrderType `json:"channel,omitempty"`
 }

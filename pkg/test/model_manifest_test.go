@@ -215,11 +215,13 @@ var v33ModelPackageManifest = map[string]string{
 	"contracts/pricing/wallet/wallet_enums":                          "enum",
 	"contracts/pubsub/customers":                                     "record",
 	"contracts/pubsub/envelope":                                      "record",
+	"contracts/pubsub/insights":                                      "record",
 	"contracts/pubsub/notification":                                  "record",
 	"contracts/pubsub/orders":                                        "record",
 	"contracts/pubsub/payments":                                      "record",
 	"contracts/pubsub/pricing":                                       "record",
 	"contracts/pubsub/pricing/promotion_enums":                       "enum",
+	"contracts/pubsub/pricing/task_enums":                            "enum",
 	"contracts/pubsub/routing":                                       "enum",
 	"contracts/pubsub/supply":                                        "record",
 	"contracts/pubsub/supply/supply_enums":                           "enum",
@@ -475,7 +477,16 @@ var modelPackageManifest map[string]string
 // V53.79 adds the Notification-owned AudienceCustomerGroup leaf enum;
 // CustomerMessageAudience and CustomerMessageAudienceGroup only gain the
 // optional customer_groups list.
-const exportedTypeManifestDigest = "d45eeb26b402dbd3cc5f4075668b9cc164825514edc78c0f9d17ab2d8c469186"
+// V53.86 adds the Customers-owned BitesPostPublishedEvent,
+// BitesCommentCreatedEvent, BitesFollowCreatedEvent, BitesSaveAddedEvent,
+// BitesShareOpenedEvent and BitesRecipePublishedEvent payloads, the
+// Insights-owned BitesDailyViewThresholdReachedEvent payload in the new
+// contracts/pubsub/insights package, and the Pricing-owned
+// TaskRewardChangedEvent and UploadCreditGrantedEvent payloads with the
+// TaskPeriod, TaskRewardKind and TaskRewardStatus leaf enums;
+// PointLedgerReason only gains TASK and CHECK_IN, OrderStatusChangedEvent only
+// gains the optional channel, and the topic enum only gains bites-events.
+const exportedTypeManifestDigest = "ef6bc4d5517385301180cdd5fff318ea512e1f32e9de4e9c5fcbc3c4a3a50e3b"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

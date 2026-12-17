@@ -20,11 +20,17 @@ const (
 	// PointLedgerReasonRewardRedeemReversal returns points to the member when a
 	// redeemed reward is cancelled or external partner provisioning fails.
 	PointLedgerReasonRewardRedeemReversal PointLedgerReason = "REWARD_REDEEM_REVERSAL"
+	// PointLedgerReasonTask is points earned by completing a customer task, a
+	// task milestone or a full-day bonus.
+	PointLedgerReasonTask PointLedgerReason = "TASK"
+	// PointLedgerReasonCheckIn is points earned by a daily check-in. Check-in
+	// points written before v53.86.0 carry MANUAL.
+	PointLedgerReasonCheckIn PointLedgerReason = "CHECK_IN"
 )
 
 func (r PointLedgerReason) IsValid() bool {
 	switch r {
-	case PointLedgerReasonOrder, PointLedgerReasonBirthday, PointLedgerReasonRedeem, PointLedgerReasonRefund, PointLedgerReasonRewardRedeem, PointLedgerReasonAdminAdjust, PointLedgerReasonExpired, PointLedgerReasonReferral, PointLedgerReasonSignupBonus, PointLedgerReasonTierUpgrade, PointLedgerReasonDebtIncurred, PointLedgerReasonDebtRepaid, PointLedgerReasonManual, PointLedgerReasonRewardRedeemReversal:
+	case PointLedgerReasonOrder, PointLedgerReasonBirthday, PointLedgerReasonRedeem, PointLedgerReasonRefund, PointLedgerReasonRewardRedeem, PointLedgerReasonAdminAdjust, PointLedgerReasonExpired, PointLedgerReasonReferral, PointLedgerReasonSignupBonus, PointLedgerReasonTierUpgrade, PointLedgerReasonDebtIncurred, PointLedgerReasonDebtRepaid, PointLedgerReasonManual, PointLedgerReasonRewardRedeemReversal, PointLedgerReasonTask, PointLedgerReasonCheckIn:
 		return true
 	}
 	return false
