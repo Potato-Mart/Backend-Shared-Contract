@@ -8,6 +8,7 @@ import (
 	"time"
 
 	event "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pubsub/customers"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/pubsub/customers/bites_enums"
 )
 
 func TestBitesEventsRoundTrip(t *testing.T) {
@@ -49,6 +50,13 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 	assertV5358RoundTrip(t, event.BitesRecipePublishedEvent{
 		RecipeID: "recipe-1", SKUCodes: []string{"SKU-1"}, CampaignCodes: []string{"CNY-2027"}, OccurredAt: at,
 	}, "recipe_id", "sku_codes", "campaign_codes", "occurred_at")
+
+	for _, status := range []bites_enums.BitesPostStatus{
+		bites_enums.BitesPostStatusPublic, bites_enums.BitesPostStatusHidden, bites_enums.BitesPostStatusDeleted,
+	} {
+		assertV5358RoundTrip(t, event.BitesPostStatusChangedEvent{PostID: "post-1", Status: status, OccurredAt: at},
+			"post_id", "status", "occurred_at")
+	}
 }
 
 // TestBitesEventsCarryNoFreeTextOrContactFields keeps customer-written text,
@@ -58,6 +66,7 @@ func TestBitesEventsCarryNoFreeTextOrContactFields(t *testing.T) {
 	for _, model := range []any{
 		event.BitesPostPublishedEvent{}, event.BitesCommentCreatedEvent{}, event.BitesFollowCreatedEvent{},
 		event.BitesSaveAddedEvent{}, event.BitesShareOpenedEvent{}, event.BitesRecipePublishedEvent{},
+		event.BitesPostStatusChangedEvent{},
 	} {
 		modelType := reflect.TypeOf(model)
 		for index := 0; index < modelType.NumField(); index++ {

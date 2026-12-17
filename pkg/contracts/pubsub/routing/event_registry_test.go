@@ -87,6 +87,7 @@ var eventTypeVersionRegistry = map[EventType]string{
 	EventTypeBitesSaveAdded:                 "v1",
 	EventTypeBitesShareOpened:               "v1",
 	EventTypeBitesRecipePublished:           "v1",
+	EventTypeBitesPostStatusChanged:         "v1",
 	EventTypeBitesDailyViewThresholdReached: "v1",
 	EventTypeTaskRewardChanged:              "v1",
 	EventTypeTaskUploadCreditGranted:        "v1",
@@ -172,12 +173,13 @@ func TestEventTypeVersionRegistryCoversEveryDefinedEventExactlyOnce(t *testing.T
 		EventTypeBitesSaveAdded:                 "v1",
 		EventTypeBitesShareOpened:               "v1",
 		EventTypeBitesRecipePublished:           "v1",
+		EventTypeBitesPostStatusChanged:         "v1",
 		EventTypeBitesDailyViewThresholdReached: "v1",
 		EventTypeTaskRewardChanged:              "v1",
 		EventTypeTaskUploadCreditGranted:        "v1",
 	}
-	if len(expected) != 76 {
-		t.Fatalf("expected event registry test has %d entries, want 76", len(expected))
+	if len(expected) != 77 {
+		t.Fatalf("expected event registry test has %d entries, want 77", len(expected))
 	}
 	if len(eventTypeVersionRegistry) != len(expected) {
 		t.Fatalf("event registry has %d entries, want %d", len(eventTypeVersionRegistry), len(expected))
