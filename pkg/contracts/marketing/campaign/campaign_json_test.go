@@ -6,7 +6,12 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/marketing/campaign"
 	ce "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/marketing/campaign/campaign_enums"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/link"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/link/link_enums"
 
 	audienceenum "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/marketing/audience/audience_enums"
 )
@@ -147,6 +152,78 @@ func TestPlacementEnabledIsOptional(t *testing.T) {
 		}
 		if decoded.Enabled == nil || *decoded.Enabled != want || !reflect.DeepEqual(p, decoded) {
 			t.Fatalf("enabled %v did not round trip: %s", want, raw)
+		}
+	}
+}
+
+func TestCampaignClickTargetsAreOptionalAndShareTheLinkTarget(t *testing.T) {
+	c := campaign.Campaign{
+		CampaignCode: "CAM-1",
+		CoverTarget:  &link.LinkTarget{Kind: link_enums.LinkTargetKindProduct, Ref: "SKU-1"},
+		CallToAction: &campaign.CampaignCallToAction{
+			Label:  []localization.LocalizedName{{Language: "zh-TW", Name: "立即選購"}, {Language: "en", Name: "Shop now"}},
+			Target: link.LinkTarget{Kind: link_enums.LinkTargetKindPage, PageCode: link_enums.LinkPageCodeCategory, Ref: "FRUIT"},
+		},
+		Placements: []campaign.Placement{
+			{Position: ce.CampaignPlacementAnnouncementBar, Platforms: []ce.CampaignPlatform{ce.CampaignPlatformWeb}, ClickTarget: &link.LinkTarget{Kind: link_enums.LinkTargetKindWeb, URL: "https://example.com/a"}},
+			{Position: ce.CampaignPlacementHomeBanner, Platforms: []ce.CampaignPlatform{ce.CampaignPlatformMobile}},
+		},
+		Offers:   []campaign.OfferLink{},
+		Audience: []ce.CampaignCustomerType{ce.CampaignCustomerTypeRetail},
+	}
+	raw, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if string(fields["cover_target"]) != `{"kind":"product","ref":"SKU-1"}` {
+		t.Fatalf("cover_target wire shape changed: %s", fields["cover_target"])
+	}
+	if string(fields["call_to_action"]) != `{"label":[{"language":"zh-TW","name":"立即選購"},{"language":"en","name":"Shop now"}],"target":{"kind":"page","ref":"FRUIT","page_code":"category"}}` {
+		t.Fatalf("call_to_action wire shape changed: %s", fields["call_to_action"])
+	}
+	var placements []map[string]json.RawMessage
+	if err := json.Unmarshal(fields["placements"], &placements); err != nil {
+		t.Fatal(err)
+	}
+	if string(placements[0]["click_target"]) != `{"kind":"web","url":"https://example.com/a"}` {
+		t.Fatalf("placement click_target wire shape changed: %s", placements[0]["click_target"])
+	}
+	if _, exists := placements[1]["click_target"]; exists {
+		t.Fatal("absent click_target must be omitted")
+	}
+	var decoded campaign.Campaign
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(c, decoded) {
+		t.Fatalf("round trip changed model: %+v", decoded)
+	}
+	// The targets reuse Notification's LinkTarget rather than a copy, so the
+	// web and the apps resolve one target format.
+	linkType := reflect.TypeOf(link.LinkTarget{})
+	if reflect.TypeOf(decoded.CoverTarget).Elem() != linkType || reflect.TypeOf(decoded.CallToAction.Target) != linkType || reflect.TypeOf(decoded.Placements[0].ClickTarget).Elem() != linkType {
+		t.Fatal("campaign click targets must be notification link targets")
+	}
+	// Campaigns and placements written before the targets existed decode with
+	// them absent and marshal without them.
+	var legacy campaign.Campaign
+	if err := json.Unmarshal([]byte(`{"campaign_code":"CAM-0","placements":[{"position":"home_banner","platforms":["web"],"priority":1}],"offers":[],"published":false,"audience":[],"publication_status":"draft","effective_status":"","revision":0,"publication_revision":0}`), &legacy); err != nil {
+		t.Fatal(err)
+	}
+	if legacy.CoverTarget != nil || legacy.CallToAction != nil || legacy.Placements[0].ClickTarget != nil {
+		t.Fatal("legacy campaign must leave every click target absent")
+	}
+	raw, err = json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{`"cover_target"`, `"call_to_action"`, `"click_target"`} {
+		if strings.Contains(string(raw), key) {
+			t.Fatalf("absent %s must be omitted: %s", key, raw)
 		}
 	}
 }

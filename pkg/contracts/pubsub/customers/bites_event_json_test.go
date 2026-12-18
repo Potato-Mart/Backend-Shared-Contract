@@ -30,6 +30,19 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 		ParentCommentID: "comment-1", ParentAuthorCustomerNumber: "RC-2", OccurredAt: at,
 	}, "comment_id", "post_id", "post_creator_customer_number", "author_customer_number",
 		"parent_comment_id", "parent_author_customer_number", "occurred_at")
+	for _, counts := range []bool{true, false} {
+		value := counts
+		assertV5358RoundTrip(t, event.BitesCommentCreatedEvent{
+			CommentID: "comment-3", PostID: "post-1", PostCreatorCustomerNumber: "RC-1", AuthorCustomerNumber: "RC-2",
+			CountsForTasks: &value, OccurredAt: at,
+		}, "comment_id", "post_id", "post_creator_customer_number", "author_customer_number", "counts_for_tasks", "occurred_at")
+	}
+	// An event from an emitter older than counts_for_tasks decodes with it nil,
+	// which consumers read as counting.
+	var legacyComment event.BitesCommentCreatedEvent
+	if err := json.Unmarshal([]byte(`{"comment_id":"comment-0","post_id":"post-1","post_creator_customer_number":"RC-1","author_customer_number":"RC-2","occurred_at":"2026-12-17T01:02:03Z"}`), &legacyComment); err != nil || legacyComment.CountsForTasks != nil {
+		t.Fatalf("legacy comment event must leave counts_for_tasks nil: %+v %v", legacyComment, err)
+	}
 
 	assertV5358RoundTrip(t, event.BitesFollowCreatedEvent{
 		FollowerCustomerNumber: "RC-2", CreatorCustomerNumber: "RC-1", OccurredAt: at,
