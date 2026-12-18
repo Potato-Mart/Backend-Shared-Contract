@@ -63,6 +63,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.90.0` | 2026-12-19 | Minor |
 | `v53.89.0` | 2026-12-19 | Minor |
 | `v53.88.0` | 2026-12-18 | Minor |
 | `v53.87.0` | 2026-12-17 | Minor |
@@ -180,6 +181,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.90.0 (2026-12-19)
+
+Own fleet or outsourced courier for each delivery company, so Orders can count outsourced deliveries by the courier (Potato-Mart/Backend-Orders#716).
+
+- **Fleet type (Supply).** New `courier_enums.DeliveryFleetType` with `own_fleet` (our own drivers, local delivery) and `outsourced` (an external courier). `courier.DeliveryCompany` gains the optional `fleet_type`. An empty value means the type was never set and reads as `own_fleet`, which is how every company was treated before this release. Supply validates the value on its staff delivery company create and update requests and returns the effective value on its reads.
+- **Frozen fleet type (Orders).** `courier.DeliveryCompanyRef` gains the optional `fleet_type`, so `shipping.DeliverySelection.delivery_company` (and the slot, schedule and booking snapshots that reuse the reference) can freeze the company's type at checkout. It is set only when the company had an explicit type. An empty value on a snapshot means nothing was frozen, not `own_fleet`: readers classify such a snapshot by the company's current type from Supply, where an unset type reads as `own_fleet`.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Older orders keep their snapshots without `fleet_type`. Supply applies it first; Orders applies it after Supply returns the field.
 
 ## v53.89.0 (2026-12-19)
 

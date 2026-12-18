@@ -12,6 +12,7 @@ func TestCourierEnumsValidateKnownValues(t *testing.T) {
 	assertStringEnums(t, []enumCase{
 		{name: "PostalCodeMatchMode", valid: []stringEnum{courier_enums.PostalCodeMatchModeIncludeOnly, courier_enums.PostalCodeMatchModeAllExcept}, invalid: courier_enums.PostalCodeMatchMode("__invalid__")},
 		{name: "DeliverySlotSource", valid: []stringEnum{courier_enums.DeliverySlotSourceNone, courier_enums.DeliverySlotSourceConfiguredSchedule, courier_enums.DeliverySlotSourceProvider, courier_enums.DeliverySlotSourceStaffOverride}, invalid: courier_enums.DeliverySlotSource("__invalid__")},
+		{name: "DeliveryFleetType", valid: []stringEnum{courier_enums.DeliveryFleetTypeOwnFleet, courier_enums.DeliveryFleetTypeOutsourced}, invalid: courier_enums.DeliveryFleetType("__invalid__")},
 		{name: "CarrierBookingOutcome", valid: []stringEnum{courier_enums.CarrierBookingOutcomePending, courier_enums.CarrierBookingOutcomeBooked, courier_enums.CarrierBookingOutcomeAlreadyBooked, courier_enums.CarrierBookingOutcomeRejected, courier_enums.CarrierBookingOutcomeUnreachable}, invalid: courier_enums.CarrierBookingOutcome("__invalid__")},
 		{name: "CarrierBookingErrorCode", valid: []stringEnum{courier_enums.CarrierBookingErrorCodeInvalidAddress, courier_enums.CarrierBookingErrorCodeInvalidContact, courier_enums.CarrierBookingErrorCodeDuplicateJob, courier_enums.CarrierBookingErrorCodeInvalidDate, courier_enums.CarrierBookingErrorCodeInvalidParcel, courier_enums.CarrierBookingErrorCodeAuthFailed, courier_enums.CarrierBookingErrorCodeRateLimited, courier_enums.CarrierBookingErrorCodeTimeout, courier_enums.CarrierBookingErrorCodeUnsupportedArea, courier_enums.CarrierBookingErrorCodeCarrierError}, invalid: courier_enums.CarrierBookingErrorCode("__invalid__")},
 		{name: "CarrierManualActionKind", valid: []stringEnum{courier_enums.CarrierManualActionKindCancelBooking}, invalid: courier_enums.CarrierManualActionKind("__invalid__")},
@@ -59,6 +60,20 @@ func TestCarrierSwitchEnumWireValuesAreStable(t *testing.T) {
 		courier_enums.CarrierCancellationOutcomeNotConfigured:    "not_configured",
 		courier_enums.CarrierCancellationOutcomeFailed:           "failed",
 		courier_enums.CarrierCancellationOutcomeUnreachable:      "unreachable",
+	} {
+		if got := value.String(); got != want {
+			t.Errorf("%T wire value = %q, want %q", value, got, want)
+		}
+	}
+}
+
+func TestDeliveryFleetTypeWireValuesAreStable(t *testing.T) {
+	if courier_enums.DeliveryFleetType("").IsValid() {
+		t.Fatal("an unset fleet type must not validate; readers treat it as own_fleet explicitly")
+	}
+	for value, want := range map[stringEnum]string{
+		courier_enums.DeliveryFleetTypeOwnFleet:   "own_fleet",
+		courier_enums.DeliveryFleetTypeOutsourced: "outsourced",
 	} {
 		if got := value.String(); got != want {
 			t.Errorf("%T wire value = %q, want %q", value, got, want)
