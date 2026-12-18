@@ -100,6 +100,62 @@ func TestCourierExplicitCoverageWireShape(t *testing.T) {
 	assertDeliveryJSON(t, ref, reference)
 }
 
+func TestDeliveryCompanyFleetTypeIsOptional(t *testing.T) {
+	const unset = `{"code":"melbourne-fleet","name":"Local delivery","revision":7}`
+	var legacy courier.DeliveryCompanyRef
+	if err := json.Unmarshal([]byte(unset), &legacy); err != nil {
+		t.Fatal(err)
+	}
+	if legacy.FleetType != "" {
+		t.Fatalf("an older snapshot acquired a fleet type: %q", legacy.FleetType)
+	}
+	assertDeliveryJSON(t, legacy, unset)
+	const frozen = `{"code":"outside-courier","name":"Outside courier","revision":3,"fleet_type":"outsourced"}`
+	var ref courier.DeliveryCompanyRef
+	if err := json.Unmarshal([]byte(frozen), &ref); err != nil {
+		t.Fatal(err)
+	}
+	if ref.FleetType != courier_enums.DeliveryFleetTypeOutsourced {
+		t.Fatalf("frozen fleet type lost: %+v", ref)
+	}
+	assertDeliveryJSON(t, ref, frozen)
+	selection := shipping.DeliverySelection{DeliveryCompany: ref}
+	data, err := json.Marshal(selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var received shipping.DeliverySelection
+	if err := json.Unmarshal(data, &received); err != nil {
+		t.Fatal(err)
+	}
+	if received.DeliveryCompany.FleetType != courier_enums.DeliveryFleetTypeOutsourced {
+		t.Fatalf("selection dropped the frozen fleet type: %+v", received.DeliveryCompany)
+	}
+	company := courier.DeliveryCompany{Code: "own-van", FleetType: courier_enums.DeliveryFleetTypeOwnFleet}
+	data, err = json.Marshal(company)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if string(fields["fleet_type"]) != `"own_fleet"` {
+		t.Fatalf("company fleet type = %s", fields["fleet_type"])
+	}
+	data, err = json.Marshal(courier.DeliveryCompany{Code: "never-set"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields = nil
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if _, present := fields["fleet_type"]; present {
+		t.Fatal("an unset company fleet type was serialized")
+	}
+}
+
 func TestCourierLegacyAreaDoesNotInferMarketOrRetainPriority(t *testing.T) {
 	const legacy = `{"code":"legacy-zone","country_code":"AU","shipping_zone":{"id":"zone_test_1"},"state_codes":["AU-VIC"],"postal_code_mode":"include_only","include_postal_codes":["0800"],"routing_priority":10,"enabled":true,"provider_coverage_required":false}`
 	var area courier.DeliveryServiceArea

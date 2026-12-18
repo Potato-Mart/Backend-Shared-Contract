@@ -499,7 +499,9 @@ var modelPackageManifest map[string]string
 // BitesRecipeStatus leaf enum, and the BitesReviewQueueCount record in the new
 // contracts/customers/bites package; the event type enum only gains
 // bites.recipe_updated.
-const exportedTypeManifestDigest = "27492fd70cb67e7cc08eebde8cb12111138d8e23cd033598d9e1c146d01815b9"
+// V53.90 adds the Supply-owned DeliveryFleetType leaf enum; DeliveryCompany and
+// DeliveryCompanyRef only gain the optional fleet_type.
+const exportedTypeManifestDigest = "ac88715af04ab17f2a6617d76fec205b9d84f94953695efd2ba635400e1bb4ef"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
