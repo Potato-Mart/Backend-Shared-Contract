@@ -490,7 +490,11 @@ var modelPackageManifest map[string]string
 // V53.87 adds the Customers-owned BitesPostStatusChangedEvent payload and its
 // BitesPostStatus leaf enum; the event type enum only gains
 // bites.post_status_changed.
-const exportedTypeManifestDigest = "c1d00e23b110d32b6fa9b0aa72554f17460e9a30437a3b71572eb7eebe3f2038"
+// V53.88 adds the Customers-owned CampaignCallToAction record; Campaign only
+// gains the optional cover_target and call_to_action, Placement only gains the
+// optional click_target (all reusing the notification LinkTarget), and
+// BitesCommentCreatedEvent only gains the optional counts_for_tasks.
+const exportedTypeManifestDigest = "a435ee2a2eceabf2616a7bf57b54039bae9b49345326fce07ada6960250524d5"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

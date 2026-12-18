@@ -16,7 +16,9 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notific
 //   - page: PageCode names the storefront page. Ref is the category key when
 //     PageCode is category and is empty for every other page.
 //   - web: URL is an absolute https URL. Web targets are valid in email only;
-//     push notifications reject them.
+//     push notifications reject them. Campaign click targets
+//     (marketing/campaign) also accept them, limited to the hosts Customers
+//     allows.
 //
 // Refs are trimmed, case-sensitive canonical keys. A target carries no locale:
 // the same target is used by every language variant and each client adds its

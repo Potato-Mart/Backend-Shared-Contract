@@ -62,6 +62,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.88.0` | 2026-12-18 | Minor |
 | `v53.87.0` | 2026-12-17 | Minor |
 | `v53.86.0` | 2026-12-17 | Minor |
 | `v53.85.0` | 2026-12-14 | Minor |
@@ -177,6 +178,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.88.0 (2026-12-18)
+
+Campaign click targets (Potato-Mart/Backend-Customers#278) and the comment task flag for Bites (Potato-Mart/Backend-Pricing#553).
+
+- **Campaign click targets (Customers).** `campaign.Campaign` gains the optional `cover_target` (where a tap on the cover artwork goes) and `call_to_action` (`campaign.CampaignCallToAction`: `label`, a localised name per language, and `target`, the button on the campaign page); `campaign.Placement` gains the optional `click_target` (where a tap on that placement goes). Every target is the existing `notification/link.LinkTarget` (`kind`, `ref`, `page_code`, `url`) that Notification's customer messages use, so the web and the apps resolve one format: `campaign`, `promotion`, `coupon`, `brand`, `product`, `selection`, `page` (a category is `page_code` `category` with the category key in `ref`) and `web`. Absent targets keep today's behaviour: the tap opens the campaign page. One target serves the web and the apps. Web targets are https only and limited to the hosts Customers allows, checked when the campaign is saved. A target that stops working (an archived or ended campaign, an ended promotion or coupon, a product no longer sold) does not block saving or publishing; Customers leaves it out of its storefront reads and the tap opens the campaign page. The POS customer display read never carries targets.
+- **Comment task flag (Customers).** `customers.BitesCommentCreatedEvent` gains the optional `counts_for_tasks`: true when the comment text, trimmed of surrounding whitespace, has 5 or more Unicode characters and is not only emoji, punctuation or whitespace; false otherwise. The event still never carries the text. Nil means an older emitter, and consumers treat it as counting, as before.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Clients that do not know the new fields ignore them; old app versions keep opening the campaign page.
 
 ## v53.87.0 (2026-12-17)
 
