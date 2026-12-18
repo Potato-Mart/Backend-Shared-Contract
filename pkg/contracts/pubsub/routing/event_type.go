@@ -139,6 +139,10 @@ const (
 	// EventTypeBitesPostStatusChanged is Customers' fact on bites-events that
 	// a published post was hidden, shown again or deleted.
 	EventTypeBitesPostStatusChanged EventType = "bites.post_status_changed"
+	// EventTypeBitesRecipeUpdated is Customers' fact on bites-events with the
+	// whole current state of a recipe that has been public: on every publish,
+	// change and unpublish.
+	EventTypeBitesRecipeUpdated EventType = "bites.recipe_updated"
 	// EventTypeBitesDailyViewThresholdReached is Insights' fact on
 	// bites-events that a customer viewed a configured number of Bites photos
 	// in one Melbourne day.
@@ -187,7 +191,8 @@ func (t EventType) IsValid() bool {
 		EventTypeBitesPostPublished, EventTypeBitesCommentCreated,
 		EventTypeBitesFollowCreated, EventTypeBitesSaveAdded,
 		EventTypeBitesShareOpened, EventTypeBitesRecipePublished,
-		EventTypeBitesPostStatusChanged, EventTypeBitesDailyViewThresholdReached,
+		EventTypeBitesPostStatusChanged, EventTypeBitesRecipeUpdated,
+		EventTypeBitesDailyViewThresholdReached,
 		EventTypeTaskRewardChanged, EventTypeTaskUploadCreditGranted:
 		return true
 	default:
