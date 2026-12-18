@@ -501,7 +501,11 @@ var modelPackageManifest map[string]string
 // bites.recipe_updated.
 // V53.90 adds the Supply-owned DeliveryFleetType leaf enum; DeliveryCompany and
 // DeliveryCompanyRef only gain the optional fleet_type.
-const exportedTypeManifestDigest = "ac88715af04ab17f2a6617d76fec205b9d84f94953695efd2ba635400e1bb4ef"
+// V53.91 adds the Customers-owned BitesPostStatusCause and BitesReportReason
+// leaf enums; BitesPostPublishedEvent only gains the optional topic_code and
+// tag_codes, and BitesPostStatusChangedEvent the optional cause and
+// violation_reason.
+const exportedTypeManifestDigest = "30a11554d2b4dd91b2e44d6da2c93058f9c62fb4d4c625435d686b0a8b46eb62"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

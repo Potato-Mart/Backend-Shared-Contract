@@ -12,8 +12,10 @@ import (
 // repeated when a hidden post is shown again, so PostID is the dedupe key for
 // follower notifications and task progress.
 //
-// It carries ids, codes and timestamps only: no caption, nickname, photo
-// address or contact details. Consumers read display data from Customers.
+// It carries ids, codes and timestamps only: no title, description, caption,
+// nickname, tag text, photo address or contact details. Consumers read display
+// data, such as topic and tag names, from Customers. Later edits of the post
+// send no event.
 type BitesPostPublishedEvent struct {
 	PostID                string `json:"post_id"`
 	CreatorCustomerNumber string `json:"creator_customer_number"`
@@ -27,5 +29,12 @@ type BitesPostPublishedEvent struct {
 	// published. Empty values provide no geographic evidence.
 	MarketCode  string                `json:"market_code,omitempty"`
 	CountryCode geography.CountryCode `json:"country_code,omitempty"`
-	OccurredAt  time.Time             `json:"occurred_at"`
+	// TopicCode is the post's Bites topic code, such as "hotpot". Empty means
+	// the post has no topic, as posts from before topics have.
+	TopicCode string `json:"topic_code,omitempty"`
+	// TagCodes are the post's tag codes at publication, each once. They can
+	// include customer tags still pending staff approval; consumers that need
+	// approved tags only read the tag status from Customers.
+	TagCodes   []string  `json:"tag_codes,omitempty"`
+	OccurredAt time.Time `json:"occurred_at"`
 }

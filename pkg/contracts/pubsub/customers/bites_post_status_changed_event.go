@@ -14,9 +14,28 @@ import (
 // Consumers stop showing a post whose Status is not PUBLIC, treat a status
 // they do not know as HIDDEN, and apply the event only when OccurredAt is
 // later than the status they hold. The event can arrive before
-// bites.post_published. It names no customer and gives no reason.
+// bites.post_published. It names no customer or staff member and carries no
+// free text.
 type BitesPostStatusChangedEvent struct {
-	PostID     string                      `json:"post_id"`
-	Status     bites_enums.BitesPostStatus `json:"status"`
-	OccurredAt time.Time                   `json:"occurred_at"`
+	PostID string                      `json:"post_id"`
+	Status bites_enums.BitesPostStatus `json:"status"`
+	// Cause is why the status changed:
+	//   - customer_deletion_request: staff approved the creator's own deletion
+	//     request (DELETED). The creator keeps what the post earned.
+	//   - staff_violation_takedown: staff removed the post for breaking the
+	//     posting rules (HIDDEN or DELETED); ViolationReason names the rule.
+	//     Pricing reverses the post's Star Points award on this cause only.
+	//   - staff_hidden: staff hid the post without a violation finding.
+	//   - staff_restored: staff showed a hidden post again (PUBLIC).
+	//   - reports_auto_hidden: customer reports hid the post until staff review.
+	//   - profile_hidden / profile_shown: the post followed its creator's
+	//     profile being hidden or shown again.
+	//   - content_check: the automatic content check changed the status.
+	// Empty means the emitter predates v53.91.0 or knew no cause: consumers
+	// must not infer one, and a cause they do not know is treated like empty.
+	Cause bites_enums.BitesPostStatusCause `json:"cause,omitempty"`
+	// ViolationReason is the posting rule staff found broken. It is set only
+	// with Cause staff_violation_takedown, and may be empty even then.
+	ViolationReason bites_enums.BitesReportReason `json:"violation_reason,omitempty"`
+	OccurredAt      time.Time                     `json:"occurred_at"`
 }

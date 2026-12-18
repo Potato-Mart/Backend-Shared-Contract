@@ -63,6 +63,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.91.0` | 2026-12-19 | Minor |
 | `v53.90.0` | 2026-12-19 | Minor |
 | `v53.89.0` | 2026-12-19 | Minor |
 | `v53.88.0` | 2026-12-18 | Minor |
@@ -181,6 +182,17 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.91.0 (2026-12-19)
+
+Topic and tags on published Bites posts, and why a post changed status, for the Bites refresh (Potato-Mart/Backend-Shared-Contract#229, Potato-Mart/Backend-Pricing#559).
+
+- **Topic and tags (Customers).** `customers.BitesPostPublishedEvent` gains the optional `topic_code` (the post's Bites topic code) and `tag_codes` (its tag codes at publication, each once). Tags can include customer tags still pending staff approval; a consumer that needs approved tags only reads the tag status from Customers. The event still carries codes only, no title, description, caption or tag text. Posts from before topics send neither field. Edits after publication send no event, so a consumer that keeps topic or tags reads later changes from Customers.
+- **Status cause (Customers).** `customers.BitesPostStatusChangedEvent` gains the optional `cause` (new `bites_enums.BitesPostStatusCause`): `customer_deletion_request` (staff approved the creator's own deletion request, `DELETED`), `staff_violation_takedown` (staff removed the post for breaking the posting rules, `HIDDEN` or `DELETED`), `staff_hidden` (hidden by staff without a violation finding), `staff_restored` (shown again by staff, `PUBLIC`), `reports_auto_hidden` (hidden by customer reports until review), `profile_hidden` and `profile_shown` (the post followed its creator's profile) and `content_check` (changed by the automatic content check). An empty cause means the emitter predates this release or knew none; consumers infer nothing from it and treat an unknown cause the same way.
+- **Violation reason (Customers).** The status event also gains the optional `violation_reason` (new `bites_enums.BitesReportReason`), set only with `staff_violation_takedown`. The same enum is the reason a customer gives when reporting a post, comment or creator: `unrelated_to_food`, `privacy_violation`, `copyright_infringement`, `ads_or_promotion`, `low_effort_or_inaccurate_recipe` and `other`. Clients show their own localized labels. The event still names no customer or staff member and carries no free text such as a report note.
+- **Star Points (Pricing).** Pricing reverses a post's publication award only on `staff_violation_takedown`; `customer_deletion_request` and every other cause keep the points, and an event without a cause changes nothing.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Posting-restriction and other error codes stay in Customers. Pricing applies it first, then Customers starts sending the new fields.
 
 ## v53.90.0 (2026-12-19)
 
