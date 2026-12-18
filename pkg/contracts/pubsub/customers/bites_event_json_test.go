@@ -21,6 +21,15 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 	assertV5358RoundTrip(t, event.BitesPostPublishedEvent{
 		PostID: "post-1", CreatorCustomerNumber: "RC-1", OccurredAt: at,
 	}, "post_id", "creator_customer_number", "occurred_at")
+	assertV5358RoundTrip(t, event.BitesPostPublishedEvent{
+		PostID: "post-1", CreatorCustomerNumber: "RC-1", SKUCodes: []string{"SKU-1"}, Locale: "zh-TW",
+		TopicCode: "hotpot", TagCodes: []string{"spicy", "family-dinner"}, OccurredAt: at,
+	}, "post_id", "creator_customer_number", "sku_codes", "locale", "topic_code", "tag_codes", "occurred_at")
+	// A v53.90 emitter sends no topic or tags; they decode empty.
+	var legacyPost event.BitesPostPublishedEvent
+	if err := json.Unmarshal([]byte(`{"post_id":"post-0","creator_customer_number":"RC-1","occurred_at":"2026-12-17T01:02:03Z"}`), &legacyPost); err != nil || legacyPost.TopicCode != "" || legacyPost.TagCodes != nil {
+		t.Fatalf("legacy post event must leave topic and tags empty: %+v %v", legacyPost, err)
+	}
 
 	assertV5358RoundTrip(t, event.BitesCommentCreatedEvent{
 		CommentID: "comment-1", PostID: "post-1", PostCreatorCustomerNumber: "RC-1", AuthorCustomerNumber: "RC-2", OccurredAt: at,
@@ -83,6 +92,39 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 	} {
 		assertV5358RoundTrip(t, event.BitesPostStatusChangedEvent{PostID: "post-1", Status: status, OccurredAt: at},
 			"post_id", "status", "occurred_at")
+	}
+	for _, cause := range []bites_enums.BitesPostStatusCause{
+		bites_enums.BitesPostStatusCauseCustomerDeletionRequest, bites_enums.BitesPostStatusCauseStaffHidden,
+		bites_enums.BitesPostStatusCauseStaffRestored, bites_enums.BitesPostStatusCauseReportsAutoHidden,
+		bites_enums.BitesPostStatusCauseProfileHidden, bites_enums.BitesPostStatusCauseProfileShown,
+		bites_enums.BitesPostStatusCauseContentCheck,
+	} {
+		assertV5358RoundTrip(t, event.BitesPostStatusChangedEvent{
+			PostID: "post-1", Status: bites_enums.BitesPostStatusHidden, Cause: cause, OccurredAt: at,
+		}, "post_id", "status", "cause", "occurred_at")
+	}
+	for _, reason := range []bites_enums.BitesReportReason{
+		bites_enums.BitesReportReasonUnrelatedToFood, bites_enums.BitesReportReasonPrivacyViolation,
+		bites_enums.BitesReportReasonCopyrightInfringement, bites_enums.BitesReportReasonAdsOrPromotion,
+		bites_enums.BitesReportReasonLowEffortOrInaccurateRecipe, bites_enums.BitesReportReasonOther,
+	} {
+		assertV5358RoundTrip(t, event.BitesPostStatusChangedEvent{
+			PostID: "post-1", Status: bites_enums.BitesPostStatusDeleted,
+			Cause: bites_enums.BitesPostStatusCauseStaffViolationTakedown, ViolationReason: reason, OccurredAt: at,
+		}, "post_id", "status", "cause", "violation_reason", "occurred_at")
+	}
+	// A v53.90 emitter sends no cause; it decodes empty and consumers infer none.
+	var legacyStatus event.BitesPostStatusChangedEvent
+	if err := json.Unmarshal([]byte(`{"post_id":"post-0","status":"DELETED","occurred_at":"2026-12-17T01:02:03Z"}`), &legacyStatus); err != nil || legacyStatus.Cause != "" || legacyStatus.ViolationReason != "" {
+		t.Fatalf("legacy status event must leave cause and reason empty: %+v %v", legacyStatus, err)
+	}
+	var wireStatus map[string]any
+	raw, _ := json.Marshal(event.BitesPostStatusChangedEvent{
+		PostID: "post-1", Status: bites_enums.BitesPostStatusDeleted,
+		Cause: bites_enums.BitesPostStatusCauseStaffViolationTakedown, ViolationReason: bites_enums.BitesReportReasonAdsOrPromotion, OccurredAt: at,
+	})
+	if err := json.Unmarshal(raw, &wireStatus); err != nil || wireStatus["cause"] != "staff_violation_takedown" || wireStatus["violation_reason"] != "ads_or_promotion" {
+		t.Fatalf("takedown wire values changed: %s %v", raw, err)
 	}
 }
 
