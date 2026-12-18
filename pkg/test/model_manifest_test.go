@@ -129,6 +129,7 @@ var v33ModelPackageManifest = map[string]string{
 	"contracts/common/security/security_enums":                       "enum",
 	"contracts/common/temporal":                                      "record",
 	"contracts/common/temporal/temporal_enums":                       "enum",
+	"contracts/customers/bites":                                      "record",
 	"contracts/customers/group":                                      "record",
 	"contracts/customers/group/group_enums":                          "enum",
 	"contracts/customers/preference":                                 "record",
@@ -494,7 +495,11 @@ var modelPackageManifest map[string]string
 // gains the optional cover_target and call_to_action, Placement only gains the
 // optional click_target (all reusing the notification LinkTarget), and
 // BitesCommentCreatedEvent only gains the optional counts_for_tasks.
-const exportedTypeManifestDigest = "a435ee2a2eceabf2616a7bf57b54039bae9b49345326fce07ada6960250524d5"
+// V53.89 adds the Customers-owned BitesRecipeUpdatedEvent payload with its
+// BitesRecipeStatus leaf enum, and the BitesReviewQueueCount record in the new
+// contracts/customers/bites package; the event type enum only gains
+// bites.recipe_updated.
+const exportedTypeManifestDigest = "27492fd70cb67e7cc08eebde8cb12111138d8e23cd033598d9e1c146d01815b9"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

@@ -17,7 +17,7 @@ func TestDomainOwnershipPackagesArePopulated(t *testing.T) {
 	pkgRoot := sharedContractPkgRoot(t)
 	requiredPackages := []string{
 		"contracts/identity/access", "contracts/identity/account", "contracts/identity/authorisation",
-		"contracts/customers/retail", "contracts/customers/wholesale", "contracts/customers/group", "contracts/customers/preference",
+		"contracts/customers/retail", "contracts/customers/wholesale", "contracts/customers/group", "contracts/customers/preference", "contracts/customers/bites",
 		"contracts/orders/cart", "contracts/orders/order", "contracts/orders/group_order", "contracts/orders/fulfilment", "contracts/orders/shipping", "contracts/orders/buyer", "contracts/orders/subscription",
 		"contracts/payments/payment", "contracts/payments/provider", "contracts/payments/merchant", "contracts/payments/receipt", "contracts/payments/register", "contracts/payments/settlement", "contracts/payments/terminal",
 		"contracts/pricing/pricebook", "contracts/pricing/quote", "contracts/pricing/promotion", "contracts/pricing/benefit", "contracts/pricing/coupon", "contracts/pricing/membership", "contracts/pricing/market",

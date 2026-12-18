@@ -57,11 +57,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 43 | `TaskRewardChangedEvent` | `task.reward_changed` | `storefront-events` |
 | 44 | `UploadCreditGrantedEvent` | `task.upload_credit_granted` | `storefront-events` |
 | 45 | `BitesPostStatusChangedEvent` | `bites.post_status_changed` | `bites-events` |
+| 46 | `BitesRecipeUpdatedEvent` | `bites.recipe_updated` | `bites-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.89.0` | 2026-12-19 | Minor |
 | `v53.88.0` | 2026-12-18 | Minor |
 | `v53.87.0` | 2026-12-17 | Minor |
 | `v53.86.0` | 2026-12-17 | Minor |
@@ -178,6 +180,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.89.0 (2026-12-19)
+
+Current recipe ingredients for the recipe shopping task (Potato-Mart/Backend-Pricing#553) and the count of Bites items waiting for review (Potato-Mart/Frontend-Admin-Web#1332).
+
+- **Recipe updates (Customers).** New `bites.recipe_updated` v1 on `bites-events` (`customers.BitesRecipeUpdatedEvent`: `recipe_id`, `revision`, `status` of `PUBLIC` or `UNPUBLISHED`, `sku_codes`, `campaign_codes`, `occurred_at`) with the whole current state of a recipe that has been public at least once. Customers sends it on every publication (the first one too, next to `bites.recipe_published`), on every change, public or not, and when the recipe is unpublished. A recipe that was never public sends nothing, and only such a recipe can be deleted. The aggregate ID is the recipe ID; `revision` grows with every change, so the recipe ID and `revision` are the dedupe key, and consumers keep the event with the highest `revision` because events can arrive in any order. `sku_codes` is always present and is the complete ingredient list, each product once; it replaces any list held before, including the one from `bites.recipe_published`. Consumers treat any status other than `PUBLIC` as not shown. Recipes are not scoped to a market. `BitesRecipeStatus` is in `contracts/pubsub/customers/bites_enums`. The event names no customer or staff member and carries no recipe text. Orders still records no link from an order to a recipe, so a consumer matches an order's products against the current ingredient lists.
+- **Review queue count (Customers).** New `bites.BitesReviewQueueCount` (new package `contracts/customers/bites`: `total`, `flagged`, `reported`), the response of Customers' staff read `GET /v1/bites/moderation/count`. It counts exactly what the moderation queue lists when no state is asked for: items stopped by the content check (`flagged`) and items hidden after reports (`reported`), across posts, comments and every profile part. `total` is their sum.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Each `bites-events` subscriber must acknowledge the new type if it does not use it. Pricing applies it. Recipes changed before Customers sends the event are known to consumers only from `bites.recipe_published` until their next change or publication.
 
 ## v53.88.0 (2026-12-18)
 

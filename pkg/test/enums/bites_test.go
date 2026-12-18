@@ -13,5 +13,10 @@ func TestBitesEnums(t *testing.T) {
 			valid:   []stringEnum{bites_enums.BitesPostStatusPublic, bites_enums.BitesPostStatusHidden, bites_enums.BitesPostStatusDeleted},
 			invalid: bites_enums.BitesPostStatus("__invalid__"),
 		},
+		{
+			name:    "bites_enums.BitesRecipeStatus",
+			valid:   []stringEnum{bites_enums.BitesRecipeStatusPublic, bites_enums.BitesRecipeStatusUnpublished},
+			invalid: bites_enums.BitesRecipeStatus("__invalid__"),
+		},
 	})
 }

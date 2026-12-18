@@ -64,6 +64,20 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 		RecipeID: "recipe-1", SKUCodes: []string{"SKU-1"}, CampaignCodes: []string{"CNY-2027"}, OccurredAt: at,
 	}, "recipe_id", "sku_codes", "campaign_codes", "occurred_at")
 
+	for _, status := range []bites_enums.BitesRecipeStatus{
+		bites_enums.BitesRecipeStatusPublic, bites_enums.BitesRecipeStatusUnpublished,
+	} {
+		assertV5358RoundTrip(t, event.BitesRecipeUpdatedEvent{
+			RecipeID: "recipe-1", Revision: 4, Status: status, SKUCodes: []string{"SKU-1", "SKU-2"},
+			CampaignCodes: []string{"CNY-2027"}, OccurredAt: at,
+		}, "recipe_id", "revision", "status", "sku_codes", "campaign_codes", "occurred_at")
+	}
+	// The ingredient list is always on the wire, so an empty list replaces
+	// the one a consumer holds instead of looking like an older emitter.
+	assertV5358RoundTrip(t, event.BitesRecipeUpdatedEvent{
+		RecipeID: "recipe-1", Revision: 5, Status: bites_enums.BitesRecipeStatusUnpublished, SKUCodes: []string{}, OccurredAt: at,
+	}, "recipe_id", "revision", "status", "sku_codes", "occurred_at")
+
 	for _, status := range []bites_enums.BitesPostStatus{
 		bites_enums.BitesPostStatusPublic, bites_enums.BitesPostStatusHidden, bites_enums.BitesPostStatusDeleted,
 	} {
@@ -79,7 +93,7 @@ func TestBitesEventsCarryNoFreeTextOrContactFields(t *testing.T) {
 	for _, model := range []any{
 		event.BitesPostPublishedEvent{}, event.BitesCommentCreatedEvent{}, event.BitesFollowCreatedEvent{},
 		event.BitesSaveAddedEvent{}, event.BitesShareOpenedEvent{}, event.BitesRecipePublishedEvent{},
-		event.BitesPostStatusChangedEvent{},
+		event.BitesPostStatusChangedEvent{}, event.BitesRecipeUpdatedEvent{},
 	} {
 		modelType := reflect.TypeOf(model)
 		for index := 0; index < modelType.NumField(); index++ {
