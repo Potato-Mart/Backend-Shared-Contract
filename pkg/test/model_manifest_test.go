@@ -505,7 +505,11 @@ var modelPackageManifest map[string]string
 // leaf enums; BitesPostPublishedEvent only gains the optional topic_code and
 // tag_codes, and BitesPostStatusChangedEvent the optional cause and
 // violation_reason.
-const exportedTypeManifestDigest = "30a11554d2b4dd91b2e44d6da2c93058f9c62fb4d4c625435d686b0a8b46eb62"
+// V53.92 adds the Customers-owned BitesDeletionRequestDecidedEvent payload with
+// its BitesDeletionRequestOutcome leaf enum; BitesPostStatusChangedEvent only
+// gains the optional creator_customer_number, and the event type enum only
+// gains bites.deletion_request_decided.
+const exportedTypeManifestDigest = "52a967eff08dfedc2ba4d7d516ff46b9f7b046604f05c321797f92760c0120e2"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))

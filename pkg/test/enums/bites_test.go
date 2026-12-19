@@ -37,6 +37,13 @@ func TestBitesEnums(t *testing.T) {
 			},
 			invalid: bites_enums.BitesReportReason("__invalid__"),
 		},
+		{
+			name: "bites_enums.BitesDeletionRequestOutcome",
+			valid: []stringEnum{
+				bites_enums.BitesDeletionRequestOutcomeApproved, bites_enums.BitesDeletionRequestOutcomeRejected,
+			},
+			invalid: bites_enums.BitesDeletionRequestOutcome("__invalid__"),
+		},
 	})
 }
 

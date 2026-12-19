@@ -58,11 +58,13 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | 44 | `UploadCreditGrantedEvent` | `task.upload_credit_granted` | `storefront-events` |
 | 45 | `BitesPostStatusChangedEvent` | `bites.post_status_changed` | `bites-events` |
 | 46 | `BitesRecipeUpdatedEvent` | `bites.recipe_updated` | `bites-events` |
+| 47 | `BitesDeletionRequestDecidedEvent` | `bites.deletion_request_decided` | `bites-events` |
 
 ## Release index
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.92.0` | 2026-12-19 | Minor |
 | `v53.91.0` | 2026-12-19 | Minor |
 | `v53.90.0` | 2026-12-19 | Minor |
 | `v53.89.0` | 2026-12-19 | Minor |
@@ -182,6 +184,15 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.92.0 (2026-12-19)
+
+Telling a creator what staff decided about their Bites post (Potato-Mart/Backend-Notification#192).
+
+- **Creator on status changes (Customers).** `customers.BitesPostStatusChangedEvent` gains the optional `creator_customer_number`, the post's creator, so Notification can tell the creator about a takedown, a restore or a removal by the content check. It is empty from older emitters. The event still names no other customer and no staff member, and carries no free text.
+- **Deletion request decided (Customers).** New `bites.deletion_request_decided` v1 on `bites-events` (`customers.BitesDeletionRequestDecidedEvent`: `post_id`, `creator_customer_number`, `outcome` of `approved` or `rejected`, `occurred_at`). Customers sends it when staff decide a creator's request to delete their own post. Unlike `bites.post_status_changed`, it is sent for a rejection too while another review still keeps the post hidden. The aggregate ID is the post ID; the post ID and `occurred_at` are the dedupe key. `BitesDeletionRequestOutcome` is in `contracts/pubsub/customers/bites_enums`. It names no staff member and carries no reason text.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is needed. Each `bites-events` subscriber must acknowledge the new type if it does not use it. Customers sends the new field and event first, then Notification reads them.
 
 ## v53.91.0 (2026-12-19)
 
