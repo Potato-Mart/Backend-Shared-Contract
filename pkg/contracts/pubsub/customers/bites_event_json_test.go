@@ -113,6 +113,18 @@ func TestBitesEventsRoundTrip(t *testing.T) {
 			Cause: bites_enums.BitesPostStatusCauseStaffViolationTakedown, ViolationReason: reason, OccurredAt: at,
 		}, "post_id", "status", "cause", "violation_reason", "occurred_at")
 	}
+	assertV5358RoundTrip(t, event.BitesPostStatusChangedEvent{
+		PostID: "post-1", Status: bites_enums.BitesPostStatusDeleted,
+		Cause: bites_enums.BitesPostStatusCauseStaffViolationTakedown, ViolationReason: bites_enums.BitesReportReasonOther,
+		CreatorCustomerNumber: "C-1", OccurredAt: at,
+	}, "post_id", "status", "cause", "violation_reason", "creator_customer_number", "occurred_at")
+	for _, outcome := range []bites_enums.BitesDeletionRequestOutcome{
+		bites_enums.BitesDeletionRequestOutcomeApproved, bites_enums.BitesDeletionRequestOutcomeRejected,
+	} {
+		assertV5358RoundTrip(t, event.BitesDeletionRequestDecidedEvent{
+			PostID: "post-1", CreatorCustomerNumber: "C-1", Outcome: outcome, OccurredAt: at,
+		}, "post_id", "creator_customer_number", "outcome", "occurred_at")
+	}
 	// A v53.90 emitter sends no cause; it decodes empty and consumers infer none.
 	var legacyStatus event.BitesPostStatusChangedEvent
 	if err := json.Unmarshal([]byte(`{"post_id":"post-0","status":"DELETED","occurred_at":"2026-12-17T01:02:03Z"}`), &legacyStatus); err != nil || legacyStatus.Cause != "" || legacyStatus.ViolationReason != "" {
@@ -136,6 +148,7 @@ func TestBitesEventsCarryNoFreeTextOrContactFields(t *testing.T) {
 		event.BitesPostPublishedEvent{}, event.BitesCommentCreatedEvent{}, event.BitesFollowCreatedEvent{},
 		event.BitesSaveAddedEvent{}, event.BitesShareOpenedEvent{}, event.BitesRecipePublishedEvent{},
 		event.BitesPostStatusChangedEvent{}, event.BitesRecipeUpdatedEvent{},
+		event.BitesDeletionRequestDecidedEvent{},
 	} {
 		modelType := reflect.TypeOf(model)
 		for index := 0; index < modelType.NumField(); index++ {

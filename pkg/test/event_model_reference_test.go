@@ -64,6 +64,7 @@ var documentedEventPayloads = []string{
 	"UploadCreditGrantedEvent",
 	"BitesPostStatusChangedEvent",
 	"BitesRecipeUpdatedEvent",
+	"BitesDeletionRequestDecidedEvent",
 }
 
 var eventModelRow = regexp.MustCompile(
