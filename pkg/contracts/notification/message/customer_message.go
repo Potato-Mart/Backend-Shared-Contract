@@ -14,10 +14,18 @@ import (
 //
 // Code is the message's immutable business key within CountryCode. Title is
 // the staff-facing name shown in lists and history, never sent to customers;
-// it is required and 1 to 120 characters after trimming. Channel is push,
-// email or sms (one channel per message) and equals Content.Channel. TopicCode is
-// the open Notification topic the message is sent under, which decides
-// consent. Content holds the en, zh-TW and zh-CN variants.
+// it is required and 1 to 120 characters after trimming. Channel is the
+// message's first channel and equals Content.Channel. TopicCode is the open
+// Notification topic the message is sent under, which decides consent.
+// Content holds the first channel's en, zh-TW and zh-CN variants.
+//
+// Channels lists every channel the message is sent on, each once and in
+// order; the first is the primary channel and equals Channel. ChannelContents
+// holds one content per channel, in the same order, each with its own
+// Channel; its first entry equals Content. Channels are push, in_app (the
+// customer's in-app inbox), email and sms; Notification owns which
+// combinations a topic allows. Messages saved before v53.94.0 omit Channels
+// and ChannelContents and are sent on Channel only.
 //
 // Audience is saved as rules and resolved again when the message is sent.
 // RecipientCount is the number of customers the audience resolved to when the
@@ -49,6 +57,9 @@ type CustomerMessage struct {
 	Revision       int64                                  `json:"revision"`
 
 	SourceCampaignCode string `json:"source_campaign_code,omitempty"`
+
+	Channels        []notification_enums.NotificationChannel `json:"channels,omitempty"`
+	ChannelContents []template.NotificationContent           `json:"channel_contents,omitempty"`
 
 	audit.AuditFields
 }

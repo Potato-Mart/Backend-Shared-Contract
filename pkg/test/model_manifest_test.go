@@ -509,7 +509,13 @@ var modelPackageManifest map[string]string
 // its BitesDeletionRequestOutcome leaf enum; BitesPostStatusChangedEvent only
 // gains the optional creator_customer_number, and the event type enum only
 // gains bites.deletion_request_decided.
-const exportedTypeManifestDigest = "52a967eff08dfedc2ba4d7d516ff46b9f7b046604f05c321797f92760c0120e2"
+// V53.94 adds the Notification-owned InAppContent template record and the
+// CustomerMessageChannelCounts, WordingVersion and WordingText message
+// records; LocalizedNotificationContent only gains the optional in_app arm,
+// CustomerMessage the optional channels and channel_contents,
+// CustomerMessageDeliverySummary and CustomerMessageDeliveryRun the optional
+// by_channel, and PublishedNotification the optional button_label.
+const exportedTypeManifestDigest = "14bdff20b3167c42c6cf2398c8228a1cd1cf2debb6bbc4e8aa443ba500a1af34"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
