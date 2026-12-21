@@ -10,8 +10,9 @@ import (
 //
 // Target is the typed destination the notification opens. Authored customer
 // messages use Target and leave ActionURL and Image empty; templates keep
-// ActionURL and Image. A push target never has kind web. Target, ActionURL
-// and Image are not translatable: every language variant carries the same
+// ActionURL and Image. A push target may have kind web, an absolute https URL
+// (since v53.94.0; push rejected web targets before). Target, ActionURL and
+// Image are not translatable: every language variant carries the same
 // values.
 type PushNotification struct {
 	Title     string                `json:"title"`

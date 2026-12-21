@@ -6,6 +6,8 @@ import "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notific
 // reusable by template definitions and Notification-owned manual messages.
 // SchemaVersion identifies document/token interpretation (initially 1), not
 // draft or publication order. The owning record supplies country identity.
+// Channel is email, sms, push or in_app; every variant carries the matching
+// arm.
 // SourceLanguage and variant languages are BCP 47 tags; schema 1 uses en,
 // zh-TW and zh-CN, with any one as source. Notification enforces exactly those
 // three complete variants and current target reviews before completed save.

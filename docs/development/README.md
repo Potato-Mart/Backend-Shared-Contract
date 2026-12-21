@@ -64,6 +64,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.94.0` | 2026-12-21 | Minor |
 | `v53.93.0` | 2026-12-21 | Minor |
 | `v53.92.0` | 2026-12-19 | Minor |
 | `v53.91.0` | 2026-12-19 | Minor |
@@ -185,6 +186,19 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.94.0 (2026-12-21)
+
+Customer messages on several channels at once, an in-app inbox channel with a banner and button, web links in push and inbox, and reusable message wording (Potato-Mart/Backend-Shared-Contract#233, Potato-Mart/Backend-Notification#194).
+
+- **Several channels per message (Notification).** `message.CustomerMessage` gains the optional `channels` (the channels the message is sent on, each once, in order; the first is the primary) and `channel_contents` (one `template.NotificationContent` per channel, same order, each with its own `channel`). `channel` and `content` always equal the first channel, so readers that know one channel keep working. Messages saved before this release omit both and keep their one channel in `channel` and `content`. Channels are `push`, `in_app`, `email` and `sms`; Notification decides which combinations a topic allows.
+- **In-app inbox content (Notification).** New `template.InAppContent` (`title`, `body`, optional `button_label`, `image` as `security.ObjectMedia`, `target` as `link.LinkTarget`, and `action_url`), carried as the new optional `in_app` arm of `template.LocalizedNotificationContent` when the content's `channel` is `in_app`. `image`, `target` and `action_url` are shared by every language; at most one of `target` and `action_url` is set. A `button_label` needs a link; without one, tapping the item opens the link. Notification owns the limits.
+- **Inbox button (Notification).** `core.PublishedNotification`, the customer's inbox item, gains the optional `button_label`, next to the existing `image`. Its `action_url` may now be an absolute https URL on any topic.
+- **Web links (Notification).** A `link.LinkTarget` of kind `web` (an absolute https URL) is now valid in push notifications and in-app inbox items as well as email. Push rejected web targets before.
+- **Delivery by channel (Notification).** New `message.CustomerMessageChannelCounts` (`channel` plus the `sent_to`, `delivered`, `failed` and `skipped` counters). `message.CustomerMessageDeliverySummary` and `message.CustomerMessageDeliveryRun` gain the optional `by_channel`, in the message's channel order. The existing totals still count each recipient once. Summaries and runs written before this release omit it.
+- **Wording versions (Notification).** New `message.WordingVersion` (`id`, `country_code`, `topic_code`, `name`, `texts`, audit fields) and `message.WordingText` (`language` with optional `push_title`, `push_body`, `inbox_title`, `inbox_body`, `inbox_button_label`, `sms_body` and `email_subject`): staff-saved versions of a topic's wording that staff import into a message's text. A version is never sent and is not a notification template. Notification owns the routes, limits, storage and authorization.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is required. Notification applies it first and keeps projecting older one-channel messages; Admin Web and the apps read the new fields after Notification returns them.
 
 ## v53.93.0 (2026-12-21)
 

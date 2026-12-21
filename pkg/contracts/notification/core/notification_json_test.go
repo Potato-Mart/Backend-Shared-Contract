@@ -221,3 +221,30 @@ func TestPublishedNotificationExcludesProtectedDeliveryData(t *testing.T) {
 		}
 	}
 }
+
+// v53.94.0: an inbox item may carry a button label next to its image.
+func TestPublishedNotificationButtonLabel(t *testing.T) {
+	now := time.Date(2026, 12, 21, 1, 0, 0, 0, time.UTC)
+	published := core.PublishedNotification{
+		ID: "notification-1", TopicCode: "app_update_available", Title: "Potato Mart 3.2", Body: "See what is new.",
+		Status: notification_enums.InAppNotificationStatusUnread, CreatedAt: now,
+	}
+	body, err := json.Marshal(published)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(body), "button_label") {
+		t.Fatalf("empty button label must be omitted: %s", body)
+	}
+	published.ActionURL = "https://potatomart.com.au/en/app"
+	published.Image = &security.ObjectMedia{Code: "banner-1", URL: "https://cdn.example.test/banner.png"}
+	published.ButtonLabel = "Update"
+	body, err = json.Marshal(published)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `{"id":"notification-1","topic_code":"app_update_available","title":"Potato Mart 3.2","body":"See what is new.","action_url":"https://potatomart.com.au/en/app","image":{"code":"banner-1","url":"https://cdn.example.test/banner.png"},"button_label":"Update","status":"unread","created_at":"2026-12-21T01:00:00Z"}`
+	if string(body) != want {
+		t.Fatalf("published notification JSON = %s; want %s", body, want)
+	}
+}

@@ -9,6 +9,9 @@ import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/core/notification_enums"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/message"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/message/message_enums"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/push"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/template"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/template/template_enums"
 )
 
 // These checks pin the wire shape only. Notification owns validation,
@@ -91,7 +94,7 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessage{},
 			[]string{"code", "country_code", "title", "channel", "audience", "content", "status", "recipient_count", "revision", "created_at", "updated_at"},
-			[]string{"topic_code", "scheduled_at", "sent_at", "delivery", "source_campaign_code"},
+			[]string{"topic_code", "scheduled_at", "sent_at", "delivery", "source_campaign_code", "channels", "channel_contents"},
 		},
 		{
 			message.CustomerMessageSummary{},
@@ -121,7 +124,17 @@ func TestCustomerMessageRequiredAndOptionalKeys(t *testing.T) {
 		{
 			message.CustomerMessageDeliveryRun{},
 			[]string{"run_id", "kind", "scope", "started_at", "status", "sent_to", "delivered", "failed", "skipped"},
-			[]string{"completed_at"},
+			[]string{"completed_at", "by_channel"},
+		},
+		{
+			message.CustomerMessageDeliverySummary{},
+			[]string{"sent_to", "delivered", "failed", "skipped", "runs"},
+			[]string{"by_channel"},
+		},
+		{
+			message.CustomerMessageChannelCounts{},
+			[]string{"channel", "sent_to", "delivered", "failed", "skipped"},
+			nil,
 		},
 		{
 			message.CustomerMessageHistoryEvent{},
@@ -305,5 +318,115 @@ func TestCustomerMessageAudienceCustomerListRoundTrip(t *testing.T) {
 	}
 	if got, err := json.Marshal(withGroups); err != nil || string(got) != grouped {
 		t.Fatalf("JSON = %s, err=%v; want %s", got, err, grouped)
+	}
+}
+
+// v53.94.0: a message may be sent on several channels, with one content per
+// channel and delivery counts split by channel. Channel and Content stay the
+// first channel.
+func TestCustomerMessageChannelsRoundTrip(t *testing.T) {
+	started := time.Date(2026, 12, 21, 1, 0, 0, 0, time.UTC)
+	content := func(channel notification_enums.NotificationChannel, variant template.LocalizedNotificationContent) template.NotificationContent {
+		variant.Language = "en"
+		variant.Origin = template_enums.TemplateContentOriginAuthored
+		return template.NotificationContent{
+			SchemaVersion: 1, Channel: channel, SourceLanguage: "en",
+			Placeholders: []template.TemplatePlaceholder{}, Variants: []template.LocalizedNotificationContent{variant},
+		}
+	}
+	pushContent := content(notification_enums.NotificationChannelPush, template.LocalizedNotificationContent{
+		Push: &push.PushNotification{Title: "Potato Mart 3.2", Body: "Update now"},
+	})
+	inbox := content(notification_enums.NotificationChannelInApp, template.LocalizedNotificationContent{
+		InApp: &template.InAppContent{Title: "Potato Mart 3.2", Body: "New in this version", ButtonLabel: "Update"},
+	})
+	counts := func(sentTo, delivered int) message.CustomerMessageDeliveryCounts {
+		return message.CustomerMessageDeliveryCounts{SentTo: sentTo, Delivered: delivered}
+	}
+	original := message.CustomerMessage{
+		Code:            "CM-2",
+		CountryCode:     "AU",
+		Title:           "App 3.2",
+		Channel:         notification_enums.NotificationChannelPush,
+		TopicCode:       "app_update_available",
+		Content:         pushContent,
+		Channels:        []notification_enums.NotificationChannel{notification_enums.NotificationChannelPush, notification_enums.NotificationChannelInApp},
+		ChannelContents: []template.NotificationContent{pushContent, inbox},
+		Status:          message_enums.CustomerMessageStatusSent,
+		SentAt:          &started,
+		Delivery: &message.CustomerMessageDeliverySummary{
+			CustomerMessageDeliveryCounts: counts(150, 140),
+			Runs: []message.CustomerMessageDeliveryRun{{
+				RunID: "run-1", Kind: message_enums.CustomerMessageRunKindSend, Scope: message_enums.CustomerMessageRunScopeAll,
+				StartedAt: started, Status: message_enums.CustomerMessageRunStatusSending,
+				CustomerMessageDeliveryCounts: counts(150, 140),
+				ByChannel: []message.CustomerMessageChannelCounts{
+					{Channel: notification_enums.NotificationChannelPush, CustomerMessageDeliveryCounts: counts(100, 90)},
+					{Channel: notification_enums.NotificationChannelInApp, CustomerMessageDeliveryCounts: counts(150, 150)},
+				},
+			}},
+			ByChannel: []message.CustomerMessageChannelCounts{
+				{Channel: notification_enums.NotificationChannelPush, CustomerMessageDeliveryCounts: counts(100, 90)},
+				{Channel: notification_enums.NotificationChannelInApp, CustomerMessageDeliveryCounts: counts(150, 150)},
+			},
+		},
+	}
+	body, err := json.Marshal(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded message.CustomerMessage
+	if err := json.Unmarshal(body, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(decoded, original) {
+		t.Fatalf("round trip lost data: %s", body)
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(body, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if string(fields["channels"]) != `["push","in_app"]` {
+		t.Errorf("channels = %s", fields["channels"])
+	}
+	var contents []map[string]json.RawMessage
+	if err := json.Unmarshal(fields["channel_contents"], &contents); err != nil || len(contents) != 2 ||
+		string(contents[0]["channel"]) != `"push"` || string(contents[1]["channel"]) != `"in_app"` {
+		t.Fatalf("channel_contents = %s, err=%v", fields["channel_contents"], err)
+	}
+	var delivery struct {
+		ByChannel []map[string]json.RawMessage `json:"by_channel"`
+		Runs      []struct {
+			ByChannel []map[string]json.RawMessage `json:"by_channel"`
+		} `json:"runs"`
+	}
+	if err := json.Unmarshal(fields["delivery"], &delivery); err != nil || len(delivery.ByChannel) != 2 ||
+		len(delivery.Runs) != 1 || len(delivery.Runs[0].ByChannel) != 2 {
+		t.Fatalf("delivery by_channel = %s, err=%v", fields["delivery"], err)
+	}
+	for _, key := range []string{"channel", "sent_to", "delivered", "failed", "skipped"} {
+		if _, present := delivery.ByChannel[1][key]; !present {
+			t.Errorf("channel counts must be flat; missing %q in %s", key, fields["delivery"])
+		}
+		if _, present := delivery.Runs[0].ByChannel[0][key]; !present {
+			t.Errorf("run channel counts must be flat; missing %q in %s", key, fields["delivery"])
+		}
+	}
+}
+
+// Delivery written before v53.94.0 has no by_channel and keeps its exact bytes.
+func TestCustomerMessageDeliveryWithoutChannelsKeepsItsJSON(t *testing.T) {
+	raw := `{"sent_to":110,"delivered":108,"failed":2,"skipped":10,"runs":[{"run_id":"run-1","kind":"send","scope":"all","started_at":"2026-12-09T01:00:00Z","status":"completed","sent_to":110,"delivered":108,"failed":2,"skipped":10}]}`
+	var summary message.CustomerMessageDeliverySummary
+	if err := json.Unmarshal([]byte(raw), &summary); err != nil {
+		t.Fatal(err)
+	}
+	if summary.ByChannel != nil || summary.Runs[0].ByChannel != nil {
+		t.Fatalf("by_channel decoded from nothing: %+v", summary)
+	}
+	got, err := json.Marshal(summary)
+	if err != nil || string(got) != raw {
+		t.Fatalf("JSON = %s, err=%v; want %s", got, err, raw)
 	}
 }

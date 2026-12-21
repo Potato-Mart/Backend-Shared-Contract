@@ -9,8 +9,11 @@ import (
 	"testing"
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
+	security "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/security"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/core/notification_enums"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/email"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/link"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/link/link_enums"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/push"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/sms"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/notification/template/template_enums"
@@ -162,6 +165,11 @@ func TestExistingDeliveryAndLocalizationJSONUnchanged(t *testing.T) {
 		{sms.SMSNotification{Body: "Body"}, `{"body":"Body"}`},
 		{push.PushNotification{Title: "Title", Body: "Body"}, `{"title":"Title","body":"Body"}`},
 		{localization.LocalizedText{Language: "zh-TW", Text: "訂單"}, `{"language":"zh-TW","text":"訂單"}`},
+		{
+			LocalizedNotificationContent{Language: "en", Push: &push.PushNotification{Title: "Title", Body: "Body"}, Origin: template_enums.TemplateContentOriginAuthored},
+			`{"language":"en","push":{"title":"Title","body":"Body"},"origin":"authored"}`,
+		},
+		{InAppContent{Title: "Title", Body: "Body"}, `{"title":"Title","body":"Body"}`},
 	}
 	for _, tc := range cases {
 		got, err := json.Marshal(tc.value)
@@ -183,6 +191,7 @@ func TestRequiredIdentityAndRevisionFieldsAreNotOmitted(t *testing.T) {
 		{NotificationContent{}, []string{"schema_version", "channel", "source_language", "source_fingerprint", "placeholders", "variants"}},
 		{TemplatePlaceholder{}, []string{"key", "value_type", "sensitive"}},
 		{TranslationReview{}, []string{"source_fingerprint", "target_fingerprint", "reviewed_at", "reviewed_by"}},
+		{InAppContent{}, []string{"title", "body"}},
 	}
 	for _, tc := range cases {
 		body, err := json.Marshal(tc.value)
@@ -220,6 +229,36 @@ func TestTranslationEvidenceDoesNotConflateFingerprints(t *testing.T) {
 	}
 	if bytes.Contains(body, []byte(`"review"`)) {
 		t.Fatal("missing review must be omitted rather than implied by an origin value")
+	}
+}
+
+// v53.94.0: in_app is the inbox arm of a variant. Image and link are shared
+// by every language; a web target carries an absolute https URL.
+func TestInAppVariantRoundTrip(t *testing.T) {
+	raw := []byte(`{"language":"zh-TW","in_app":{"title":"Potato Mart 3.2 已推出","body":"看看新功能","button_label":"立即更新","image":{"code":"banner-1","url":"https://cdn.example.test/banner.png","alt_text":"新版本"},"target":{"kind":"web","url":"https://potatomart.com.au/en/app"}},"origin":"translated"}`)
+	var variant LocalizedNotificationContent
+	if err := json.Unmarshal(raw, &variant); err != nil {
+		t.Fatal(err)
+	}
+	want := &InAppContent{
+		Title: "Potato Mart 3.2 已推出", Body: "看看新功能", ButtonLabel: "立即更新",
+		Image:  &security.ObjectMedia{Code: "banner-1", URL: "https://cdn.example.test/banner.png", AltText: "新版本"},
+		Target: &link.LinkTarget{Kind: link_enums.LinkTargetKindWeb, URL: "https://potatomart.com.au/en/app"},
+	}
+	if !reflect.DeepEqual(variant.InApp, want) || variant.Push != nil || variant.Email != nil || variant.SMS != nil {
+		t.Fatalf("in_app arm = %+v", variant)
+	}
+	got, err := json.Marshal(variant)
+	if err != nil || !bytes.Equal(got, raw) {
+		t.Fatalf("in_app variant JSON = %s, err=%v; want %s", got, err, raw)
+	}
+	withURL := []byte(`{"title":"Title","body":"Body","action_url":"https://potatomart.com.au/en/app"}`)
+	var content InAppContent
+	if err := json.Unmarshal(withURL, &content); err != nil || content.ActionURL != "https://potatomart.com.au/en/app" || content.Target != nil {
+		t.Fatalf("action_url in_app = %+v, err=%v", content, err)
+	}
+	if got, err := json.Marshal(content); err != nil || !bytes.Equal(got, withURL) {
+		t.Fatalf("action_url in_app JSON = %s, err=%v", got, err)
 	}
 }
 
