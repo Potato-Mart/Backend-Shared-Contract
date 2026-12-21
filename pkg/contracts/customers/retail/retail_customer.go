@@ -17,6 +17,13 @@ type RetailCustomer struct {
 	ID             string `json:"id"`
 	CustomerNumber string `json:"customer_number,omitempty"`
 	commonidentity.IdentityLink
+	// ReservedAccountID is the account id Customers reserves for a profile
+	// that staff created without a sign-in, so orders can be placed for it
+	// before the customer first signs in. It is never a sign-in: AccountID
+	// stays empty until a login claims the profile, and the reserved id then
+	// stays as it was. Identity creates the claiming account with this id
+	// when it can. Empty on profiles created already linked.
+	ReservedAccountID string `json:"reserved_account_id,omitempty"`
 	BasicInfo             RetailCustomerBasicInfo                      `json:"basic_info"`
 	Lifecycle             RetailCustomerLifecycle                      `json:"lifecycle"`
 	Management            RetailCustomerManagementProfile              `json:"management"`

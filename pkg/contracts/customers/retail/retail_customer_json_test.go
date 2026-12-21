@@ -250,3 +250,33 @@ func TestNotificationPreferencesChangedEventContainsOnlyChangedIdentifiers(t *te
 		t.Fatalf("notification preferences event did not round-trip: %+v", decoded)
 	}
 }
+
+func TestRetailCustomerReservedAccountIDIsOptional(t *testing.T) {
+	reserved := customers.RetailCustomer{ID: "retail_1", CustomerNumber: "RC-1", ReservedAccountID: "65f000000000000000000001"}
+	payload, err := json.Marshal(reserved)
+	if err != nil {
+		t.Fatalf("Marshal RetailCustomer: %v", err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(payload, &got); err != nil {
+		t.Fatalf("Unmarshal RetailCustomer JSON: %v", err)
+	}
+	if got["reserved_account_id"] != "65f000000000000000000001" {
+		t.Fatalf("RetailCustomer JSON reserved_account_id = %v: %s", got["reserved_account_id"], payload)
+	}
+	if _, ok := got["account_id"]; ok {
+		t.Fatalf("a reserved account id must not fill account_id: %s", payload)
+	}
+	var decoded customers.RetailCustomer
+	if err := json.Unmarshal(payload, &decoded); err != nil || decoded.ReservedAccountID != reserved.ReservedAccountID || decoded.AccountID != "" {
+		t.Fatalf("RetailCustomer reserved_account_id did not round-trip: %+v, %v", decoded, err)
+	}
+
+	linked, err := json.Marshal(customers.RetailCustomer{ID: "retail_2", IdentityLink: commonidentity.IdentityLink{UserID: "user_2", AccountID: "acct_2"}})
+	if err != nil {
+		t.Fatalf("Marshal linked RetailCustomer: %v", err)
+	}
+	if strings.Contains(string(linked), "reserved_account_id") {
+		t.Fatalf("an empty reserved_account_id must be omitted: %s", linked)
+	}
+}
