@@ -64,6 +64,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.93.0` | 2026-12-21 | Minor |
 | `v53.92.0` | 2026-12-19 | Minor |
 | `v53.91.0` | 2026-12-19 | Minor |
 | `v53.90.0` | 2026-12-19 | Minor |
@@ -184,6 +185,14 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.93.0 (2026-12-21)
+
+Staff can order for a customer they just created, before the customer first signs in (Potato-Mart/Backend-Customers#316, Potato-Mart/Backend-Identity#287, Potato-Mart/Backend-Orders#722).
+
+- **Reserved account id (Customers).** `customers.RetailCustomer` gains the optional `reserved_account_id`, an account id Customers reserves when staff create a profile without a sign-in (by hand, import, phone or POS phone-only registration). Orders uses it for staff orders while `account_id` is empty. It is not a sign-in: `account_id` and the other identity-link fields keep their meaning and stay empty until a login claims the profile. Identity creates the claiming account with the reserved id when it can, so the orders already placed belong to that account. The value never changes once set. It is empty on profiles created already linked and on profiles from older writers.
+
+The change is additive: no existing type, field or enum value changes, the module path stays `/v53`, and no data migration is required. Customers backfills existing staff-created profiles by hand. Identity and Orders read the field first, then Customers starts writing it.
 
 ## v53.92.0 (2026-12-19)
 
