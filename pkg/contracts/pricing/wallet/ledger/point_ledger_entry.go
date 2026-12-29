@@ -26,6 +26,11 @@ type PointLedgerEntry struct {
 	Note                      string                         `json:"note,omitempty"`
 	CreatedBy                 string                         `json:"created_by,omitempty"`
 	CreatedAt                 time.Time                      `json:"created_at"`
+	// PointCampaign is the points campaign applied to the points an order
+	// earned. It is set only on order-earning rows (reason ORDER) whose rate a
+	// campaign changed. Absent means the tier rate alone, or a row that earns
+	// nothing from an order, such as a refund or an adjustment.
+	PointCampaign *PointCampaignApplication `json:"point_campaign,omitempty"`
 
 	security.DataProtectionFields
 }
