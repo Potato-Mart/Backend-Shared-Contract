@@ -3,6 +3,7 @@ package order
 import (
 	"time"
 
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging"
 	security "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/security"
@@ -12,10 +13,15 @@ import (
 
 // OrderLineSummary is a customer-facing package-aware order-line snapshot with
 // direct frozen product facts, rather than an embedded catalogue projection.
+//
+// ProductNames is ProductName by language, captured with it: at most one per
+// language, in the product's name order, and never rewritten by a later rename.
+// ProductName stays the fallback. See localization.LocalizedName.
 type OrderLineSummary struct {
 	// SKUCode is the frozen SKU code captured when the line was priced.
 	SKUCode               string                               `json:"sku_code"`
 	ProductName           string                               `json:"product_name"`
+	ProductNames          []localization.LocalizedName         `json:"product_names,omitempty"`
 	ProductImage          *security.ObjectMedia                `json:"product_image,omitempty"`
 	ProductPackageOption  product.ProductPackageOption         `json:"product_package_option"`
 	CapturedAt            time.Time                            `json:"captured_at"`

@@ -7,6 +7,7 @@ import (
 
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/audit"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/geography"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/procurement/purchase_enums"
 )
@@ -50,6 +51,10 @@ type PurchaseOrder struct {
 	// both fields. Both are omitted while the order is not archived.
 	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 	ArchivedBy string     `json:"archived_by,omitempty"`
+	// SupplierNames is SupplierName by language, a snapshot taken with it: at
+	// most one per language, never rewritten when the supplier is renamed.
+	// SupplierName stays the fallback.
+	SupplierNames []localization.LocalizedName `json:"supplier_names,omitempty"`
 
 	audit.AuditFields
 }

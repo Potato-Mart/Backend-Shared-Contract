@@ -1,6 +1,7 @@
 package procurement
 
 import (
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/procurement/purchase_enums"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/warehouse"
@@ -18,6 +19,10 @@ import (
 // names that source line, whose units were reversed in the same correction.
 // The source line carries CorrectedByReceiptItemID, naming the correcting
 // line. Both are absent on ordinary lines.
+//
+// ProductNames is ProductName by language, captured with it: at most one per
+// language, in the product's name order, and never rewritten by a later rename.
+// ProductName stays the fallback. See localization.LocalizedName.
 type PurchaseReceiptItem struct {
 	ID string `json:"id,omitempty"`
 	// PurchaseOrderItemID identifies the exact line in the receipt's purchase
@@ -26,6 +31,7 @@ type PurchaseReceiptItem struct {
 	// SKUCode is the frozen SKU code captured when the receipt line was recorded.
 	SKUCode                  string                                `json:"sku_code"`
 	ProductName              string                                `json:"product_name,omitempty"`
+	ProductNames             []localization.LocalizedName          `json:"product_names,omitempty"`
 	PackageOption            packaging.PackageOptionRef            `json:"package_option"`
 	LotID                    string                                `json:"lot_id"`
 	SupplierLotCode          string                                `json:"supplier_lot_code,omitempty"`
