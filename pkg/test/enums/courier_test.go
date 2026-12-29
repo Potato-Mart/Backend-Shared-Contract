@@ -10,7 +10,7 @@ func TestCourierEnumsValidateKnownValues(t *testing.T) {
 		t.Fatal("empty configuration values must not acquire implicit defaults")
 	}
 	assertStringEnums(t, []enumCase{
-		{name: "PostalCodeMatchMode", valid: []stringEnum{courier_enums.PostalCodeMatchModeIncludeOnly, courier_enums.PostalCodeMatchModeAllExcept}, invalid: courier_enums.PostalCodeMatchMode("__invalid__")},
+		{name: "PostalCodeMatchMode", valid: []stringEnum{courier_enums.PostalCodeMatchModeIncludeOnly, courier_enums.PostalCodeMatchModeAllExcept, courier_enums.PostalCodeMatchModeZone}, invalid: courier_enums.PostalCodeMatchMode("__invalid__")},
 		{name: "DeliverySlotSource", valid: []stringEnum{courier_enums.DeliverySlotSourceNone, courier_enums.DeliverySlotSourceConfiguredSchedule, courier_enums.DeliverySlotSourceProvider, courier_enums.DeliverySlotSourceStaffOverride}, invalid: courier_enums.DeliverySlotSource("__invalid__")},
 		{name: "DeliveryFleetType", valid: []stringEnum{courier_enums.DeliveryFleetTypeOwnFleet, courier_enums.DeliveryFleetTypeOutsourced}, invalid: courier_enums.DeliveryFleetType("__invalid__")},
 		{name: "CarrierBookingOutcome", valid: []stringEnum{courier_enums.CarrierBookingOutcomePending, courier_enums.CarrierBookingOutcomeBooked, courier_enums.CarrierBookingOutcomeAlreadyBooked, courier_enums.CarrierBookingOutcomeRejected, courier_enums.CarrierBookingOutcomeUnreachable}, invalid: courier_enums.CarrierBookingOutcome("__invalid__")},
@@ -51,6 +51,9 @@ func TestCarrierSwitchEnumWireValuesAreStable(t *testing.T) {
 		t.Fatal("empty carrier switch values must not acquire implicit defaults")
 	}
 	for value, want := range map[stringEnum]string{
+		courier_enums.PostalCodeMatchModeIncludeOnly:             "include_only",
+		courier_enums.PostalCodeMatchModeAllExcept:               "all_except",
+		courier_enums.PostalCodeMatchModeZone:                    "zone",
 		courier_enums.DeliverySlotSourceStaffOverride:            "staff_override",
 		courier_enums.CarrierManualActionKindCancelBooking:       "cancel_booking",
 		courier_enums.CarrierManualActionStatusOpen:              "open",

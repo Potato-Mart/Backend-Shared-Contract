@@ -11,7 +11,9 @@ import (
 // Include-only with no inclusions matches nothing; all-except explicitly
 // considers the live zone outside its exclusions, subject to coverage checks.
 // All-except requires ProviderCoverageRequired=true; it is not a country-wide
-// coverage assertion. CountryCode must also appear in the parent CountryCodes.
+// coverage assertion. Zone covers the live zone outside its exclusions like
+// all-except, but always requires ShippingZone and accepts no inclusions.
+// CountryCode must also appear in the parent CountryCodes.
 // Supply validates MarketCode against the country and resolves the live zone.
 // Selecting all country zones materializes explicit rows; no missing field or
 // empty list is a country wildcard. Overlap validation remains service-owned.
