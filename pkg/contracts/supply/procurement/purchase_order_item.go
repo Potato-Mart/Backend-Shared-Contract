@@ -5,6 +5,7 @@ import (
 
 	security "github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/security"
 
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/catalogue/product"
@@ -22,11 +23,16 @@ import (
 // minus ReceivedComposition minus ReplacedComposition (absent counts as zero).
 // ReplacesItemID is set on a line created by a replacement and names the line
 // it replaces.
+//
+// ProductNames is ProductName by language, captured with it: at most one per
+// language, in the product's name order, and never rewritten by a later rename.
+// ProductName stays the fallback. See localization.LocalizedName.
 type PurchaseOrderItem struct {
 	ID string `json:"id,omitempty"`
 	// SKUCode is the frozen SKU code captured when the purchase line was raised.
 	SKUCode              string                       `json:"sku_code"`
 	ProductName          string                       `json:"product_name"`
+	ProductNames         []localization.LocalizedName `json:"product_names,omitempty"`
 	ProductImage         *security.ObjectMedia        `json:"product_image,omitempty"`
 	ProductPackageOption product.ProductPackageOption `json:"product_package_option"`
 	CapturedAt           time.Time                    `json:"captured_at"`
