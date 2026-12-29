@@ -1,6 +1,9 @@
 package membership_enums
 
 // TierBenefitKind classifies a typed membership tier benefit.
+//
+// This enum is deprecated with TierBenefit, its only user: Pricing's benefits
+// are display text and carry no kind.
 type TierBenefitKind string
 
 const (
