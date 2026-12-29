@@ -6,6 +6,24 @@ Read [Git Workflow](git-workflow.md) for branches, PRs and checks, and [Package 
 
 Run `./scripts/powershell/Test-ReleaseAlignment.ps1` and `./scripts/powershell/Test-Contract.ps1` from the repository root. Tests run independently with `GOWORK=off`. Release metadata is declared in `go.mod`; module majors follow semantic versioning and published tags remain immutable. Consumers pin released versions in their own repositories.
 
+## Optional and nullable fields
+
+These rules apply to every reader of a contract record, including the POS, the storefronts and the apps.
+
+- A field tagged `omitempty` can be **absent**. Its comment says what absence means; without one, read it as "the producer did not state it". Never read an absent amount, count or date as zero.
+- A list tagged `omitempty` is left out when it is empty. A list without `omitempty` is always present but can be `null`. Treat absent, `null` and `[]` as the same empty list.
+- Ignore fields and open string values you do not know, so an additive release cannot break a screen. Only a boundary that must refuse unknown input decodes strictly, and it needs the new contract version before a producer sends a new field.
+- Stay strict about money. A money value that is present needs its currency and a whole `amount_minor`; refuse it otherwise instead of guessing.
+
+| Field | Can be | Meaning |
+| --- | --- | --- |
+| `PromotionApplication.resolved_target_package_allocations` | absent | The mechanic recorded no per-package allocation, for example buy-one-get-one, add-on and bundle promotions. |
+| `PromotionApplication.resolved_qualifier_sku_codes`, `resolved_target_sku_codes`, `resolved_terms`, `resolved_amounts` | absent | None recorded. Not a zero discount. |
+| `PromotionApplication.names`, `display_messages`, `receipt_messages` | absent | The promotion has no such copy. |
+| `PromotionApplication.promotion_revision`, `relation_id` | `0`, `""` | Always present, but a positive revision and a non-empty relation id are not guaranteed. Display code accepts them. |
+| `AppliedPriceRule.rule_id`, `rule_revision` | absent | The rule has none. A `promotion:<promotion kind>` rule on an accepted quote always has both. |
+| `PackageCompositionSnapshot.components` | `null` | An empty composition. Producers should send `[]`. |
+
 ## Event payload reference
 
 This reference covers the catalogue, inventory, procurement, order and analytics payload set checked by the repository. Other payloads are defined alongside these under `pkg/contracts/pubsub`.
