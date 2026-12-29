@@ -3,6 +3,7 @@ package warehouse
 import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/audit"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/geography"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 )
 
 // Depot is a fulfilment site within a depot region. Code is its canonical
@@ -27,6 +28,9 @@ type Depot struct {
 	PickupHours []DepotPickupHours `json:"pickup_hours,omitempty"`
 	// CollectionInstructions is optional customer-facing pickup guidance.
 	CollectionInstructions string `json:"collection_instructions,omitempty"`
+	// Names is Name by language, at most one per language. Name stays the
+	// fallback.
+	Names []localization.LocalizedName `json:"names,omitempty"`
 
 	audit.AuditFields
 }

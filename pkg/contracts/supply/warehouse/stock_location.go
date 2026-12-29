@@ -3,6 +3,7 @@ package warehouse
 import (
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/audit"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/geometry"
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/warehouse/warehouse_enums"
 )
 
@@ -40,6 +41,9 @@ type StockLocation struct {
 	// location first (CASE, EACH or NO_PRIORITY). Empty reads as NO_PRIORITY.
 	// It ranks locations for reservations only; HandlingMode is unaffected.
 	ReservePriority warehouse_enums.StockLocationReservePriority `json:"reserve_priority,omitempty"`
+	// Names is Name by language, at most one per language. Name stays the
+	// fallback.
+	Names []localization.LocalizedName `json:"names,omitempty"`
 
 	audit.AuditFields
 }

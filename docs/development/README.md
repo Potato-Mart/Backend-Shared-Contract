@@ -6,6 +6,24 @@ Read [Git Workflow](git-workflow.md) for branches, PRs and checks, and [Package 
 
 Run `./scripts/powershell/Test-ReleaseAlignment.ps1` and `./scripts/powershell/Test-Contract.ps1` from the repository root. Tests run independently with `GOWORK=off`. Release metadata is declared in `go.mod`; module majors follow semantic versioning and published tags remain immutable. Consumers pin released versions in their own repositories.
 
+## Optional and nullable fields
+
+These rules apply to every reader of a contract record, including the POS, the storefronts and the apps.
+
+- A field tagged `omitempty` can be **absent**. Its comment says what absence means; without one, read it as "the producer did not state it". Never read an absent amount, count or date as zero.
+- A list tagged `omitempty` is left out when it is empty. A list without `omitempty` is always present but can be `null`. Treat absent, `null` and `[]` as the same empty list.
+- Ignore fields and open string values you do not know, so an additive release cannot break a screen. Only a boundary that must refuse unknown input decodes strictly, and it needs the new contract version before a producer sends a new field.
+- Stay strict about money. A money value that is present needs its currency and a whole `amount_minor`; refuse it otherwise instead of guessing.
+
+| Field | Can be | Meaning |
+| --- | --- | --- |
+| `PromotionApplication.resolved_target_package_allocations` | absent | The mechanic recorded no per-package allocation, for example buy-one-get-one, add-on and bundle promotions. |
+| `PromotionApplication.resolved_qualifier_sku_codes`, `resolved_target_sku_codes`, `resolved_terms`, `resolved_amounts` | absent | None recorded. Not a zero discount. |
+| `PromotionApplication.names`, `display_messages`, `receipt_messages` | absent | The promotion has no such copy. |
+| `PromotionApplication.promotion_revision`, `relation_id` | `0`, `""` | Always present, but a positive revision and a non-empty relation id are not guaranteed. Display code accepts them. |
+| `AppliedPriceRule.rule_id`, `rule_revision` | absent | The rule has none. A `promotion:<promotion kind>` rule on an accepted quote always has both. |
+| `PackageCompositionSnapshot.components` | `null` | An empty composition. Producers should send `[]`. |
+
 ## Event payload reference
 
 This reference covers the catalogue, inventory, procurement, order and analytics payload set checked by the repository. Other payloads are defined alongside these under `pkg/contracts/pubsub`.
@@ -64,6 +82,7 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 
 | Version | Release date | Type |
 | --- | --- | --- |
+| `v53.95.0` | 2026-12-29 | Minor |
 | `v53.94.0` | 2026-12-21 | Minor |
 | `v53.93.0` | 2026-12-21 | Minor |
 | `v53.92.0` | 2026-12-19 | Minor |
@@ -186,6 +205,20 @@ This reference covers the catalogue, inventory, procurement, order and analytics
 | `v43.0.0` | 2026-10-06 | Major |
 | `v42.0.1` | 2026-10-04 | Patch |
 | `v42.0.0` | 2026-10-02 | Major |
+
+## v53.95.0 (2026-12-29)
+
+Shared fields for the revenue report, points campaigns, wholesale order notes and names in several languages, the zone postcode mode, and documentation of which fields can be empty (Potato-Mart/Backend-Shared-Contract#94, Potato-Mart/Backend-Shared-Contract#117, Potato-Mart/Backend-Shared-Contract#131, Potato-Mart/Backend-Shared-Contract#163, Potato-Mart/Backend-Orders#734, Potato-Mart/Backend-Insights#175, Potato-Mart/Backend-Customers#202, Potato-Mart/Backend-Pricing#574).
+
+- **Revenue report fields (Orders).** `orders.OrderFact` gains five optional fields, appended last: `delivery_category` (new `shipping_enums.DeliveryCategory`: `pos`, `pickup`, `local`, `outsourced`), `delivery_subdivision_code` (the ISO 3166-2 state of the delivery address, never the depot's), `placed_at` (when the buyer placed the order), `merchandise_discount_net` (promotions, the merchandise coupon and manual discounts, before GST; special prices are not a discount) and `gift_card_count` (cards, not lines). Absent means the producer does not know the value, never zero; an explicit `0` is a real zero. The fact carries no code for a guest buyer, because `order-events` has several subscribers.
+- **Points campaign on a ledger row (Pricing).** `ledger.PointLedgerEntry` gains the optional `point_campaign` (new `ledger.PointCampaignApplication`: `promotion_id`, `promotion_revision`, optional `names`, `mode`, and the decimal strings `tier_multiplier`, `campaign_multiplier` and `final_multiplier`), frozen on order-earning rows whose rate a points campaign changed. New `promotion_enums.PointsMultiplierMode`: `multiply_tier` (the default) and `campaign_only`.
+- **Default order note (Customers).** `wholesale.WholesaleOrganisation` gains the optional `default_order_note`, at most 500 characters. In a write, absent keeps the stored note and an empty string clears it. It is personal data for staff only: it is not on `WholesaleOrganisationSummary` or any event, and must not be returned to the organisation's own buyers.
+- **Names by language (Supply, Orders).** Optional lists of `localization.LocalizedName` beside the existing single names: `names` on `warehouse.Depot`, `warehouse.StockLocation` and `classification.Supplier`, `supplier_names` on `procurement.PurchaseOrder`, and `product_names` on `procurement.PurchaseOrderItem`, `procurement.PurchaseReceiptItem`, `fulfilment.PackingLine`, `fulfilment.PackingDiscrepancy`, `cart.CartItem`, `order.OrderItem`, `order.OrderLineSummary` and `orders.OrderEditedItemSnapshot`. The single name does not change and stays the fallback. A list holds at most one name per language; on a line it is a snapshot that a later rename does not rewrite. `party.PartyRef` is unchanged. No service fills the lists yet.
+- **Zone postcode mode (Supply).** `courier_enums.PostalCodeMatchMode` gains `zone`, which Supply already stores and returns: the whole live shipping zone the area names, outside its exclusions.
+- **Typed tier benefits deprecated (Pricing).** `membership.TierBenefit`, `membership.TierBenefitValue`, `membership_enums.TierBenefitKind` and `membership.MembershipTier.Benefits` are deprecated in their comments. Pricing serves benefits as an ordered list of plain strings and no service uses the typed shape. They stay until the next major version.
+- **Documentation.** Comments and the new [Optional and nullable fields](#optional-and-nullable-fields) section say which promotion, price rule and package composition fields can be absent, zero or `null`.
+
+The change is additive: no existing type, field or enum value is removed or changed, the module path stays `/v53`, and no data migration is required. A reader that rejects unknown fields needs this version before a producer sends a new one: Insights before Orders fills the new `OrderFact` fields, and Payments, which reads the whole order when it issues an invoice, before Orders fills `product_names` on order items. Customers also reads stored organisations strictly, so once a note is saved it cannot be rolled back to a build on an older contract.
 
 ## v53.94.0 (2026-12-21)
 

@@ -1,6 +1,7 @@
 package fulfilment
 
 import (
+	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/localization"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/money"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/common/packaging"
 	"github.com/Potato-Mart/Backend-Shared-Contract/v53/pkg/contracts/supply/warehouse/warehouse_enums"
@@ -20,6 +21,9 @@ import (
 // Settlements record what Supply did to stock for the units of a shortage the
 // packing station refunded (no stock or overweight). They do not change the
 // kind, the compositions or the remaining base units.
+//
+// ProductNames is ProductName by language, copied with it from the packing
+// line. ProductName stays the fallback. See localization.LocalizedName.
 type PackingDiscrepancy struct {
 	ID                   string                                 `json:"id"`
 	OrderItemID          string                                 `json:"order_item_id"`
@@ -28,6 +32,7 @@ type PackingDiscrepancy struct {
 	CustomerName         string                                 `json:"customer_name,omitempty"`
 	SKUCode              string                                 `json:"sku_code"`
 	ProductName          string                                 `json:"product_name,omitempty"`
+	ProductNames         []localization.LocalizedName           `json:"product_names,omitempty"`
 	Kind                 warehouse_enums.PackingDiscrepancyKind `json:"kind"`
 	RequestedComposition packaging.PackageCompositionSnapshot   `json:"requested_composition"`
 	ObservedComposition  packaging.PackageCompositionSnapshot   `json:"observed_composition"`

@@ -23,7 +23,11 @@ type MembershipTier struct {
 	PointMultiplier     float64                               `json:"point_multiplier"`
 	Metadata            []MembershipTierMetadataEntry         `json:"metadata,omitempty"`
 	TierCard            *classification.ObjectMediaRef        `json:"tier_card,omitempty"`
-	// Benefits is the typed, localized benefit list.
+	// Benefits is a deprecated typed list that no service fills. Pricing,
+	// which owns tiers, serves "benefits" as an ordered []string: the authored
+	// order, duplicates and Unicode are kept, and the text is display only.
+	// That response does not decode into this field, so read tier benefits
+	// from Pricing's own API shape.
 	Benefits []TierBenefit `json:"benefits,omitempty"`
 	IsSystem bool          `json:"is_system"`
 	// MarketCodes selects membership availability and staff geographic access.

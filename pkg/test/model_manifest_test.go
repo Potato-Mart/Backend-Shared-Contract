@@ -515,7 +515,15 @@ var modelPackageManifest map[string]string
 // CustomerMessage the optional channels and channel_contents,
 // CustomerMessageDeliverySummary and CustomerMessageDeliveryRun the optional
 // by_channel, and PublishedNotification the optional button_label.
-const exportedTypeManifestDigest = "14bdff20b3167c42c6cf2398c8228a1cd1cf2debb6bbc4e8aa443ba500a1af34"
+// V53.95 adds the Orders-owned DeliveryCategory leaf enum, the Pricing-owned
+// PointCampaignApplication ledger record and the PointsMultiplierMode leaf
+// enum; OrderFact only gains the optional delivery_category,
+// delivery_subdivision_code, placed_at, merchandise_discount_net and
+// gift_card_count, PointLedgerEntry the optional point_campaign,
+// WholesaleOrganisation the optional default_order_note, PostalCodeMatchMode
+// only gains zone, and the supply, purchase, packing, cart and order records
+// that carry one name only gain an optional list of names by language.
+const exportedTypeManifestDigest = "5df89874eeec997c3b459b7c4b3c1ef83ece6f4be0e73f6a76f3e8028c5f9604"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
