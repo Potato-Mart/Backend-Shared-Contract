@@ -515,7 +515,10 @@ var modelPackageManifest map[string]string
 // CustomerMessage the optional channels and channel_contents,
 // CustomerMessageDeliverySummary and CustomerMessageDeliveryRun the optional
 // by_channel, and PublishedNotification the optional button_label.
-const exportedTypeManifestDigest = "14bdff20b3167c42c6cf2398c8228a1cd1cf2debb6bbc4e8aa443ba500a1af34"
+// V53.95 adds the Pricing-owned PointCampaignApplication ledger record and the
+// PointsMultiplierMode leaf enum; PointLedgerEntry only gains the optional
+// point_campaign.
+const exportedTypeManifestDigest = "12c2acc55cab28024eab76eaefdb28ff939df68d3421ad49a40db3f12af29389"
 
 func TestExportedTypesMatchModelManifest(t *testing.T) {
 	modelPackageManifest = make(map[string]string, len(v33ModelPackageManifest))
