@@ -31,6 +31,14 @@ type WholesaleOrganisation struct {
 	Suspension                  *audit.LifecycleAction                        `json:"suspension,omitempty"`
 	Rejection                   *audit.LifecycleAction                        `json:"rejection,omitempty"`
 	Closure                     *audit.LifecycleAction                        `json:"closure,omitempty"`
+	// DefaultOrderNote is the standing order note staff keep for the
+	// organisation, for example unloading instructions. Admin fills it into a
+	// new staff order. Customers limits it to 500 characters. In a write, absent
+	// leaves the stored note unchanged and an empty string clears it; in a read,
+	// both mean there is no note. It can name a person or a phone number, so it
+	// is protected like the contact fields, and it is for staff only: never
+	// return it to the organisation's own buyers.
+	DefaultOrderNote *string `json:"default_order_note,omitempty"`
 
 	audit.AuditFields
 	security.DataProtectionFields
